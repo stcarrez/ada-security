@@ -5,10 +5,13 @@
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 
+with Interfaces;
 with Util.Encoders;
 with Util.Strings;
 with Util.Dates;
+with Util.Streams.Texts;
 with Util.Serialize.IO;
+with Util.Serialize.IO.JSON;
 with Util.Properties.JSON;
 with Util.Log.Loggers;
 with Util.Beans.Objects;
@@ -23,10 +26,71 @@ package body Security.OAuth.JWT is
                       Name : in String) return Ada.Calendar.Time;
    function To_Value (Date : in Ada.Calendar.Time) return Util.Properties.Value;
 
+   --  ------------------------------
+   --  Encode the token header or claims properties as a JSON document and then
+   --  in base64url without padding.
+   --  ------------------------------
+   function Encode_Part (Prop : in Util.Properties.Manager) return String is
+      procedure To_JSON (Name : in String;
+                         Item : in Util.Properties.Value);
+
+      Buffer : aliased Util.Streams.Texts.Print_Stream;
+      Output : Util.Serialize.IO.JSON.Output_Stream;
+      E      : constant Util.Encoders.Encoder := Util.Encoders.Create ("base64url");
+
+      procedure To_JSON (Name : in String;
+                         Item : in Util.Properties.Value) is
+      begin
+         Output.Write_Entity (Name, Item);
+      end To_JSON;
+   begin
+      Buffer.Initialize (Size => 10000);
+      Output.Initialize (Buffer'Unchecked_Access);
+      Output.Start_Document;
+      Output.Start_Entity ("");
+      Prop.Iterate (To_JSON'Access);
+      Output.End_Entity ("");
+      Output.End_Document;
+      return Strip_Padding (E.Encode (Util.Streams.Texts.To_String (Buffer)));
+   end Encode_Part;
+
+   --  ------------------------------
+   --  Strip the trailing '=' padding of a base64/base64url encoded string.
+   --  ------------------------------
+   function Strip_Padding (B : in String) return String is
+   begin
+      if B'Length > 0 and then B (B'Last) = '=' then
+         if B'Length > 1 and then B (B'Last - 1) = '=' then
+            return B (B'First .. B'Last - 2);
+         end if;
+         return B (B'First .. B'Last - 1);
+      end if;
+      return B;
+   end Strip_Padding;
+
+   --  ------------------------------
+   --  Compare two strings in constant time to avoid timing attacks when
+   --  comparing a signature.
+   --  ------------------------------
+   function Secure_Equal (A : in String; B : in String) return Boolean is
+      use type Interfaces.Unsigned_8;
+      Diff : Interfaces.Unsigned_8 := 0;
+   begin
+      if A'Length /= B'Length then
+         return False;
+      end if;
+      for I in 0 .. A'Length - 1 loop
+         Diff := Diff or (Interfaces.Unsigned_8 (Character'Pos (A (A'First + I)))
+                            xor Interfaces.Unsigned_8 (Character'Pos (B (B'First + I))));
+      end loop;
+      return Diff = 0;
+   end Secure_Equal;
+
    function To_Value (Date : in Ada.Calendar.Time) return Util.Properties.Value is
       Nsec : constant Util.Dates.Nanosecond_Type
         := Util.Dates.To_Nanoseconds (Date);
-      Time : constant Long_Long_Integer := Long_Long_Integer (Nsec / 1_000_000);
+      --  RFC 7519 NumericDate: seconds since the epoch.
+      Time : constant Long_Long_Integer := Long_Long_Integer (Nsec / 1_000_000_000);
    begin
       return Util.Beans.Objects.To_Object (Time);
    end To_Value;

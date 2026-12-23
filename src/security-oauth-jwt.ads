@@ -35,6 +35,7 @@ with Util.Properties;
 --        := Security.OAuth.JWT.Get_Claim (Token, "name");
 --
 --  @include security-oauth-jwt-hs256.ads
+--  @include security-oauth-jwt-rs256.ads
 package Security.OAuth.JWT is
 
    --  Exception raised if the encoded token is invalid or cannot be decoded.
@@ -143,6 +144,18 @@ package Security.OAuth.JWT is
 private
 
    type Claims is new Util.Properties.Manager with null record;
+
+   --  Encode the token header or claims properties as a JSON document and then
+   --  encode the result in base64url without the '=' padding, as required for
+   --  a JWT part.  Used by the signature algorithm packages (HS256, RS256, ...).
+   function Encode_Part (Prop : in Util.Properties.Manager) return String;
+
+   --  Strip the trailing '=' padding of a base64/base64url encoded string.
+   function Strip_Padding (B : in String) return String;
+
+   --  Compare two strings in constant time to avoid timing attacks when
+   --  comparing a signature.
+   function Secure_Equal (A : in String; B : in String) return Boolean;
 
    type Token is record
       Header : Util.Properties.Manager;
