@@ -19,6 +19,15 @@ package Security.OAuth.JWT.Tests is
    --  Test the HS256 Sign and Verify operations.
    procedure Test_HS256 (T : in out Test);
 
+   --  Test the RS256 Sign and Verify operations.
+   procedure Test_RS256 (T : in out Test);
+
+   --  Test the EdDSA Sign and Verify operations.
+   procedure Test_EdDSA (T : in out Test);
+
+   --  Test the ES256 Sign and Verify operations.
+   procedure Test_ES256 (T : in out Test);
+
    generic
       with function Get (From : in Token) return String;
       Value : String;
