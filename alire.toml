@@ -40,8 +40,8 @@ to provide authentication and access control to users within the web application
 """
 
 [[depends-on]]
-utilada = "^2.9.0"
-utilada_xml = "^2.9.0"
+utilada = "^2.10.0"
+utilada_xml = "^2.10.0"
 
 [gpr-externals]
 SECURITY_BUILD = ["distrib", "debug", "optimize", "profile", "coverage"]

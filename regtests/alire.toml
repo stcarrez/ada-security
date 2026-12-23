@@ -16,8 +16,8 @@ Unit tests for Ada Security
 
 [[depends-on]]
 security = "*"
-utilada = "^2.9.0"
-utilada_unit = "^2.9.0"
+utilada = "^2.10.0"
+utilada_unit = "^2.10.0"
 
 [configuration]
 disabled = true
