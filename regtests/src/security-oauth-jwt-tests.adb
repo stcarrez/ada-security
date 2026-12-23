@@ -6,7 +6,9 @@
 -----------------------------------------------------------------------
 with Ada.Calendar.Formatting;
 
+with Util.Strings;
 with Util.Test_Caller;
+with Security.OAuth.JWT.HS256;
 
 package body Security.OAuth.JWT.Tests is
 
@@ -68,8 +70,65 @@ package body Security.OAuth.JWT.Tests is
                        Test_Get_Issued_At'Access);
       Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Decode (error)",
                        Test_Decode_Error'Access);
+      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.HS256 Sign/Verify",
+                       Test_HS256'Access);
 
    end Add_Tests;
+
+   --  ------------------------------
+   --  Test the HS256 Sign and Verify operations.
+   --  ------------------------------
+   procedure Test_HS256 (T : in out Test) is
+      Secret : constant String := "a-very-secret-key";
+      Wrong  : constant String := "another-secret";
+      Tok    : Token;
+   begin
+      Set_Issuer (Tok, "https://issuer.example.com");
+      Set_Subject (Tok, "1234567890");
+      Set_Audience (Tok, "my-app");
+      Set_Validity (Tok, 3600.0);
+
+      --  Sign the token, decode the result and verify the signature.
+      declare
+         Signed  : constant String := HS256.Sign (Tok, Secret);
+         Decoded : constant Token := Decode (Signed);
+      begin
+         T.Assert (HS256.Verify (Decoded, Secret),
+                   "HS256 signature verification failed");
+         T.Assert (not HS256.Verify (Decoded, Wrong),
+                   "HS256 signature verified with a wrong secret");
+         --  The token updated by Sign keeps the encoded content.
+         T.Assert (HS256.Verify (Tok, Secret),
+                   "HS256 verification on the signed token failed");
+      end;
+
+      --  A RS256 token must not be verified as a HS256 token.
+      T.Assert (not HS256.Verify (Decode (K), Secret),
+                "RS256 token was verified as HS256");
+
+      --  A tampered signature must not verify.
+      declare
+         Signed : constant String := HS256.Sign (Tok, Secret);
+         Bad    : String := Signed;
+      begin
+         Bad (Bad'Last) := (if Bad (Bad'Last) = 'A' then 'B' else 'A');
+         T.Assert (not HS256.Verify (Decode (Bad), Secret),
+                   "Tampered signature was verified");
+      end;
+
+      --  A token with too many parts is rejected by Decode.
+      begin
+         declare
+            R : constant Token := Decode (HS256.Sign (Tok, Secret) & ".extra");
+            pragma Unreferenced (R);
+         begin
+            T.Fail ("Decode accepted a token with too many parts");
+         end;
+      exception
+         when Invalid_Token =>
+            null;
+      end;
+   end Test_HS256;
 
    --  ------------------------------
    --  Test Decode operation with errors.
