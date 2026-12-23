@@ -27,6 +27,14 @@ and you can access one of the JWT fields by using the `Get_<Field>` functions:
     := Security.JWT.Get_Claim (Token, "name");
 ```
 
+To verify the signature of a token, use the `Verify` operation of the signature
+algorithm package that matches the token `alg` header.  The signature is checked
+on the exact received bytes and the `alg` header is verified first:
+
+```Ada
+ Ok : constant Boolean := Security.JWT.RS256.Verify (Token, Public_Key);
+```
+
 ## RS256 signature
 The `Security.JWT.RS256` package signs and verifies a JWT token with the
 RS256 algorithm: RSASSA-PKCS1-v1_5 with SHA-256 (RFC 7518, section 3.3) using
