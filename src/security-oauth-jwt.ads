@@ -37,6 +37,7 @@ with Util.Properties;
 --  @include security-oauth-jwt-hs256.ads
 --  @include security-oauth-jwt-rs256.ads
 --  @include security-oauth-jwt-eddsa.ads
+--  @include security-oauth-jwt-es256.ads
 package Security.OAuth.JWT is
 
    --  Exception raised if the encoded token is invalid or cannot be decoded.
