@@ -34,6 +34,12 @@ with Util.Properties;
 --     Claim  : constant String
 --        := Security.JWT.Get_Claim (Token, "name");
 --
+--  To verify the signature of a token, use the `Verify` operation of the signature
+--  algorithm package that matches the token `alg` header.  The signature is checked
+--  on the exact received bytes and the `alg` header is verified first:
+--
+--     Ok : constant Boolean := Security.JWT.RS256.Verify (Token, Public_Key);
+--
 --  @include security-jwt-hs256.ads
 --  @include security-jwt-rs256.ads
 --  @include security-jwt-eddsa.ads
