@@ -1,13 +1,13 @@
 -----------------------------------------------------------------------
---  security-oauth-jwt-eddsa -- OAuth JSON Web Token signed with EdDSA
+--  security-jwt-eddsa -- JSON Web Token signed with EdDSA
 --  Copyright (C) 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 with Util.Encoders.Ed25519;
 
---  === EdDSA signature ===
---  The `Security.OAuth.JWT.EdDSA` package signs and verifies a JWT token with the
+--  == EdDSA signature ==
+--  The `Security.JWT.EdDSA` package signs and verifies a JWT token with the
 --  EdDSA algorithm (Ed25519, RFC 8037) using an Ed25519 key pair.
 --
 --  The Ed25519 public key is the `x` member of an Edwards-curve JSON Web Key
@@ -16,8 +16,8 @@ with Util.Encoders.Ed25519;
 --
 --    Pub : constant Util.Encoders.Ed25519.Public_Key
 --      := Util.Encoders.Ed25519.Load_Public_Key (X_Bytes);
---    Ok  : constant Boolean := Security.OAuth.JWT.EdDSA.Verify (Token, Pub);
-package Security.OAuth.JWT.EdDSA is
+--    Ok  : constant Boolean := Security.JWT.EdDSA.Verify (Token, Pub);
+package Security.JWT.EdDSA is
 
    --  Sign the JWT token with the EdDSA algorithm and the given Ed25519 private
    --  key (the 32-byte seed).  The JWT type is set to `JWT` and the algorithm set
@@ -28,10 +28,10 @@ package Security.OAuth.JWT.EdDSA is
 
    --  Verify the signature of the JWT token with the EdDSA algorithm and the given
    --  Ed25519 public key.  The token must have been decoded by the
-   --  `Security.OAuth.JWT.Decode` operation or signed by the `Sign` operation.
+   --  `Security.JWT.Decode` operation or signed by the `Sign` operation.
    --  Returns True only when the token header declares the `EdDSA` algorithm
    --  and the signature is valid for the encoded header and claims parts.
    function Verify (From : in Token;
                    Key  : in Util.Encoders.Ed25519.Public_Key) return Boolean;
 
-end Security.OAuth.JWT.EdDSA;
+end Security.JWT.EdDSA;

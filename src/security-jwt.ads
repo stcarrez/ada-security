@@ -1,5 +1,5 @@
 -----------------------------------------------------------------------
---  security-oauth-jwt -- OAuth JSON Web Token
+--  security-jwt -- JSON Web Token
 --  Copyright (C) 2013-2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
@@ -9,12 +9,12 @@ with Ada.Calendar;
 with Ada.Strings.Unbounded;
 with Util.Properties;
 
---  === JSON Web Token ===
+--  = JSON Web Token =
 --  JSON Web Token (JWT) is a compact URL-safe means of representing claims to be transferred
 --  between two parties.  A JWT token is returned by an authorization server.  It contains
 --  useful information that allows to verify the authentication and identify the user.
 --
---  The `Security.OAuth.JWT` package implements the decoding and encoding part of JWT defined in:
+--  The `Security.JWT` package implements the decoding and encoding part of JWT defined in:
 --  JSON Web Token (JWT), RFC 7519.
 --
 --  A list of pre-defined ID tokens are returned in the JWT token claims and used for
@@ -24,21 +24,21 @@ with Util.Properties;
 --
 --  To extract a JWT token, you can use the following steps:
 --
---     Token : constant Security.OAuth.JWT
---        := Security.OAuth.JWT.Decode (Jwt_Token);
+--     Token : constant Security.JWT
+--        := Security.JWT.Decode (Jwt_Token);
 --
 --  and you can access one of the JWT fields by using the `Get_<Field>` functions:
 --
 --     Issuer : constant String
---        := Security.OAuth.JWT.Get_Issuer (Token);
+--        := Security.JWT.Get_Issuer (Token);
 --     Claim  : constant String
---        := Security.OAuth.JWT.Get_Claim (Token, "name");
+--        := Security.JWT.Get_Claim (Token, "name");
 --
---  @include security-oauth-jwt-hs256.ads
---  @include security-oauth-jwt-rs256.ads
---  @include security-oauth-jwt-eddsa.ads
---  @include security-oauth-jwt-es256.ads
-package Security.OAuth.JWT is
+--  @include security-jwt-hs256.ads
+--  @include security-jwt-rs256.ads
+--  @include security-jwt-eddsa.ads
+--  @include security-jwt-es256.ads
+package Security.JWT is
 
    --  Exception raised if the encoded token is invalid or cannot be decoded.
    Invalid_Token : exception;
@@ -95,7 +95,7 @@ package Security.OAuth.JWT is
    --  the signature.  The `Decode` operation splits the parts, decodes them,
    --  parses the JSON content represented by the header and the claims.
    --  The `Decode` operation does not verify the signature.  Use the `Verify` operation
-   --  of the signature algorithm package (such as `Security.OAuth.JWT.HS256.Verify`) to
+   --  of the signature algorithm package (such as `Security.JWT.HS256.Verify`) to
    --  verify the token signature.  The original encoded token is kept in the returned
    --  token so that the signature can be verified on the exact received bytes.
    --
@@ -168,4 +168,4 @@ private
       Content : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
-end Security.OAuth.JWT;
+end Security.JWT;

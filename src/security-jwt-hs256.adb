@@ -1,5 +1,5 @@
 -----------------------------------------------------------------------
---  security-oauth-jwt-hs256 -- OAuth JSON Web Token signed with HS256
+--  security-jwt-hs256 -- JSON Web Token signed with HS256
 --  Copyright (C) 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
@@ -10,7 +10,7 @@ with Util.Encoders;
 with Util.Encoders.HMAC.SHA256;
 with Util.Strings;
 
-package body Security.OAuth.JWT.HS256 is
+package body Security.JWT.HS256 is
 
    --  ------------------------------
    --  Sign the JWT token with the HS256 algorithm and the given secret.
@@ -67,4 +67,4 @@ package body Security.OAuth.JWT.HS256 is
       end;
    end Verify;
 
-end Security.OAuth.JWT.HS256;
+end Security.JWT.HS256;

@@ -1,13 +1,13 @@
 -----------------------------------------------------------------------
---  security-oauth-jwt-es256 -- OAuth JSON Web Token signed with ES256
+--  security-jwt-es256 -- JSON Web Token signed with ES256
 --  Copyright (C) 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 with Util.Encoders.ECDSA;
 
---  === ES256 signature ===
---  The `Security.OAuth.JWT.ES256` package signs and verifies a JWT token with the
+--  == ES256 signature ==
+--  The `Security.JWT.ES256` package signs and verifies a JWT token with the
 --  ES256 algorithm: ECDSA over the NIST P-256 curve (secp256r1) with SHA-256
 --  (RFC 7518, section 3.4).  The signature is the raw 64-byte `r || s` form
 --  (each component big-endian, 32 bytes) as required by JWS.
@@ -18,8 +18,8 @@ with Util.Encoders.ECDSA;
 --
 --    Pub : constant Util.Encoders.ECDSA.Public_Key
 --      := Util.Encoders.ECDSA.Load_Public_Key (Point_Bytes);
---    Ok  : constant Boolean := Security.OAuth.JWT.ES256.Verify (Token, Pub);
-package Security.OAuth.JWT.ES256 is
+--    Ok  : constant Boolean := Security.JWT.ES256.Verify (Token, Pub);
+package Security.JWT.ES256 is
 
    --  Sign the JWT token with the ES256 algorithm and the given P-256 private key
    --  (the 32-byte scalar).  The JWT type is set to `JWT` and the algorithm set to
@@ -30,10 +30,10 @@ package Security.OAuth.JWT.ES256 is
 
    --  Verify the signature of the JWT token with the ES256 algorithm and the given
    --  P-256 public key.  The token must have been decoded by the
-   --  `Security.OAuth.JWT.Decode` operation or signed by the `Sign` operation.
+   --  `Security.JWT.Decode` operation or signed by the `Sign` operation.
    --  Returns True only when the token header declares the `ES256` algorithm
    --  and the signature is valid for the encoded header and claims parts.
    function Verify (From : in Token;
                    Key  : in Util.Encoders.ECDSA.Public_Key) return Boolean;
 
-end Security.OAuth.JWT.ES256;
+end Security.JWT.ES256;

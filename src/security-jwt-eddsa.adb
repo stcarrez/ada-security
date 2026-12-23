@@ -1,5 +1,5 @@
 -----------------------------------------------------------------------
---  security-oauth-jwt-eddsa -- OAuth JSON Web Token signed with EdDSA
+--  security-jwt-eddsa -- JSON Web Token signed with EdDSA
 --  Copyright (C) 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
@@ -10,7 +10,7 @@ with Ada.Strings.Unbounded;
 with Util.Encoders;
 with Util.Strings;
 
-package body Security.OAuth.JWT.EdDSA is
+package body Security.JWT.EdDSA is
 
    --  View a string as a stream element array (byte) without copy.
    function To_Bytes (S : in String) return Ada.Streams.Stream_Element_Array;
@@ -86,4 +86,4 @@ package body Security.OAuth.JWT.EdDSA is
          return False;
    end Verify;
 
-end Security.OAuth.JWT.EdDSA;
+end Security.JWT.EdDSA;

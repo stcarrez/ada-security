@@ -1,5 +1,5 @@
 -----------------------------------------------------------------------
---  security-oauth-jwt-rs256 -- OAuth JSON Web Token signed with RS256
+--  security-jwt-rs256 -- JSON Web Token signed with RS256
 --  Copyright (C) 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
@@ -10,7 +10,7 @@ with Ada.Strings.Unbounded;
 with Util.Encoders;
 with Util.Strings;
 
-package body Security.OAuth.JWT.RS256 is
+package body Security.JWT.RS256 is
 
    --  View a string as a stream element array (byte) without copy.
    function To_Bytes (S : in String) return Ada.Streams.Stream_Element_Array;
@@ -87,4 +87,4 @@ package body Security.OAuth.JWT.RS256 is
          return False;
    end Verify;
 
-end Security.OAuth.JWT.RS256;
+end Security.JWT.RS256;

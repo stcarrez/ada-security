@@ -14,12 +14,12 @@ with Util.Encoders.Ed25519;
 with Util.Encoders.ECDSA;
 with Util.Strings;
 with Util.Test_Caller;
-with Security.OAuth.JWT.HS256;
-with Security.OAuth.JWT.RS256;
-with Security.OAuth.JWT.EdDSA;
-with Security.OAuth.JWT.ES256;
+with Security.JWT.HS256;
+with Security.JWT.RS256;
+with Security.JWT.EdDSA;
+with Security.JWT.ES256;
 
-package body Security.OAuth.JWT.Tests is
+package body Security.JWT.Tests is
 
    --  Decode a base64url string into bytes.  A fresh decoder must be created
    --  for each decode because the base64 decoder keeps its decoding state
@@ -31,7 +31,7 @@ package body Security.OAuth.JWT.Tests is
       return D.Decode_Binary (S);
    end B64_Decode;
 
-   package Caller is new Util.Test_Caller (Test, "Security.OAuth.JWT");
+   package Caller is new Util.Test_Caller (Test, "Security.JWT");
 
    --  A JWT token returned by Google+.
    K : constant String := "eyJhbGciOiJSUzI1NiIsImtpZCI6IjVmOTBlMWExMGE4YzgwZWJhZWNmYzM4NzBjZDl"
@@ -141,29 +141,29 @@ package body Security.OAuth.JWT.Tests is
 
    procedure Add_Tests (Suite : in Util.Tests.Access_Test_Suite) is
    begin
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Decode",
+      Caller.Add_Test (Suite, "Test Security.JWT.Decode",
                        Test_Get_Issuer'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Get_Issuer",
+      Caller.Add_Test (Suite, "Test Security.JWT.Get_Issuer",
                        Test_Get_Issuer'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Get_Audience",
+      Caller.Add_Test (Suite, "Test Security.JWT.Get_Audience",
                        Test_Get_Audience'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Get_Subject",
+      Caller.Add_Test (Suite, "Test Security.JWT.Get_Subject",
                        Test_Get_Subject'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Get_Authorized_Presenters",
+      Caller.Add_Test (Suite, "Test Security.JWT.Get_Authorized_Presenters",
                        Test_Get_Authorized_Presenters'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Get_Expiration",
+      Caller.Add_Test (Suite, "Test Security.JWT.Get_Expiration",
                        Test_Get_Expiration'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Get_Authentication_Time",
+      Caller.Add_Test (Suite, "Test Security.JWT.Get_Authentication_Time",
                        Test_Get_Issued_At'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.Decode (error)",
+      Caller.Add_Test (Suite, "Test Security.JWT.Decode (error)",
                        Test_Decode_Error'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.HS256 Sign/Verify",
+      Caller.Add_Test (Suite, "Test Security.JWT.HS256 Sign/Verify",
                        Test_HS256'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.RS256 Sign/Verify",
+      Caller.Add_Test (Suite, "Test Security.JWT.RS256 Sign/Verify",
                        Test_RS256'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.EdDSA Sign/Verify",
+      Caller.Add_Test (Suite, "Test Security.JWT.EdDSA Sign/Verify",
                        Test_EdDSA'Access);
-      Caller.Add_Test (Suite, "Test Security.OAuth.JWT.ES256 Sign/Verify",
+      Caller.Add_Test (Suite, "Test Security.JWT.ES256 Sign/Verify",
                        Test_ES256'Access);
 
    end Add_Tests;
@@ -460,4 +460,4 @@ package body Security.OAuth.JWT.Tests is
          null;
    end Test_Decode_Error;
 
-end Security.OAuth.JWT.Tests;
+end Security.JWT.Tests;

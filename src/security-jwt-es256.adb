@@ -1,5 +1,5 @@
 -----------------------------------------------------------------------
---  security-oauth-jwt-es256 -- OAuth JSON Web Token signed with ES256
+--  security-jwt-es256 -- JSON Web Token signed with ES256
 --  Copyright (C) 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
@@ -11,7 +11,7 @@ with Util.Encoders;
 with Util.Encoders.DER;
 with Util.Strings;
 
-package body Security.OAuth.JWT.ES256 is
+package body Security.JWT.ES256 is
 
    use type Ada.Streams.Stream_Element;
 
@@ -146,4 +146,4 @@ package body Security.OAuth.JWT.ES256 is
          return False;
    end Verify;
 
-end Security.OAuth.JWT.ES256;
+end Security.JWT.ES256;

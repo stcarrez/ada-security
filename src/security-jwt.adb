@@ -1,5 +1,5 @@
 -----------------------------------------------------------------------
---  security-oauth-jwt -- OAuth JSON Web Token
+--  security-jwt -- JSON Web Token
 --  Copyright (C) 2013, 2017, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
@@ -15,12 +15,12 @@ with Util.Serialize.IO.JSON;
 with Util.Properties.JSON;
 with Util.Log.Loggers;
 with Util.Beans.Objects;
-package body Security.OAuth.JWT is
+package body Security.JWT is
 
    use type Util.Dates.Nanosecond_Type;
    package UBO renames Util.Beans.Objects;
 
-   Log : constant Util.Log.Loggers.Logger := Util.Log.Loggers.Create ("Security.OAuth.JWT");
+   Log : constant Util.Log.Loggers.Logger := Util.Log.Loggers.Create ("Security.JWT");
 
    function Get_Time (From : in Util.Properties.Manager;
                       Name : in String) return Ada.Calendar.Time;
@@ -243,7 +243,7 @@ package body Security.OAuth.JWT is
    --  the signature.  The `Decode` operation splits the parts, decodes them,
    --  parses the JSON content represented by the header and the claims.
    --  The `Decode` operation does not verify the signature.  Use the `Verify` operation
-   --  of the signature algorithm package (such as `Security.OAuth.JWT.HS256.Verify`) to
+   --  of the signature algorithm package (such as `Security.JWT.HS256.Verify`) to
    --  verify the token signature.  The original encoded token is kept in the returned
    --  token so that the signature can be verified on the exact received bytes.
    --
@@ -388,4 +388,4 @@ package body Security.OAuth.JWT is
       Set_Expiration (Into, Now + Value, Header);
    end Set_Validity;
 
-end Security.OAuth.JWT;
+end Security.JWT;

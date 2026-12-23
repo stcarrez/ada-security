@@ -7,7 +7,7 @@
 
 with Util.Tests;
 
-package Security.OAuth.JWT.Tests is
+package Security.JWT.Tests is
 
    procedure Add_Tests (Suite : in Util.Tests.Access_Test_Suite);
 
@@ -38,4 +38,4 @@ package Security.OAuth.JWT.Tests is
       Value : String;
    procedure Test_Time_Operation (T : in out Test);
 
-end Security.OAuth.JWT.Tests;
+end Security.JWT.Tests;
