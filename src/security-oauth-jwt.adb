@@ -178,7 +178,10 @@ package body Security.OAuth.JWT is
    --  The first part represents the header, the second part the claims and the last part
    --  the signature.  The `Decode` operation splits the parts, decodes them,
    --  parses the JSON content represented by the header and the claims.
-   --  The `Decode` operation does not verify the signature (yet!).
+   --  The `Decode` operation does not verify the signature.  Use the `Verify` operation
+   --  of the signature algorithm package (such as `Security.OAuth.JWT.HS256.Verify`) to
+   --  verify the token signature.  The original encoded token is kept in the returned
+   --  token so that the signature can be verified on the exact received bytes.
    --
    --  Return the decoded token or raise an exception.
    --  ------------------------------
@@ -196,6 +199,13 @@ package body Security.OAuth.JWT is
          Log.Error ("Invalid JWT token: missing second '.' separator. JWT: {0}", Content);
          raise Invalid_Token with "Missing signature separator";
       end if;
+      if Util.Strings.Index (Content, '.', Pos2 + 1) /= 0 then
+         Log.Error ("Invalid JWT token: too many '.' separators. JWT: {0}", Content);
+         raise Invalid_Token with "Too many parts in JWT token";
+      end if;
+      --  Keep the original encoded token so that the signature can be verified
+      --  on the exact received bytes.
+      Result.Content := Ada.Strings.Unbounded.To_Unbounded_String (Content);
       Decode_Part (Result.Header, "header", Content (Content'First .. Pos1 - 1));
       Decode_Part (Result.Claims, "claims", Content (Pos1 + 1 .. Pos2 - 1));
       return Result;

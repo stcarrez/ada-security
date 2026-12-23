@@ -6,6 +6,7 @@
 -----------------------------------------------------------------------
 
 with Ada.Calendar;
+with Ada.Strings.Unbounded;
 with Util.Properties;
 
 --  === JSON Web Token ===
@@ -90,7 +91,10 @@ package Security.OAuth.JWT is
    --  The first part represents the header, the second part the claims and the last part
    --  the signature.  The `Decode` operation splits the parts, decodes them,
    --  parses the JSON content represented by the header and the claims.
-   --  The `Decode` operation does not verify the signature (yet!).
+   --  The `Decode` operation does not verify the signature.  Use the `Verify` operation
+   --  of the signature algorithm package (such as `Security.OAuth.JWT.HS256.Verify`) to
+   --  verify the token signature.  The original encoded token is kept in the returned
+   --  token so that the signature can be verified on the exact received bytes.
    --
    --  Return the decoded token or raise an exception.
    function Decode (Content : in String) return Token;
@@ -143,6 +147,10 @@ private
    type Token is record
       Header : Util.Properties.Manager;
       Claims : Util.Properties.Manager;
+
+      --  The original encoded token (header, claims and signature parts encoded
+      --  in base64url) as received by `Decode` or produced by a `Sign` operation.
+      Content : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
 end Security.OAuth.JWT;
