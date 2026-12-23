@@ -48,6 +48,8 @@ SECURITY_DOC= \
   pagebreak.tex \
   Security_Auth.md \
   pagebreak.tex \
+  Security_JWT.md \
+  pagebreak.tex \
   Security_OAuth.md \
   pagebreak.tex \
   Security_Policies.md
