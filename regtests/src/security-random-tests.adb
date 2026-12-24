@@ -21,7 +21,7 @@ package body Security.Random.Tests is
    end Add_Tests;
 
    --  ------------------------------
-   --  Test Yadis discovery using static files
+   --  Test the random generator.
    --  ------------------------------
    procedure Test_Generate (T : in out Test) is
       use Ada.Strings.Unbounded;

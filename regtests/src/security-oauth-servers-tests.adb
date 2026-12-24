@@ -4,16 +4,35 @@
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
+with Ada.Strings.Unbounded;
+
 with Util.Test_Caller;
 
-with Security.Auth.Tests;
 with Security.OAuth.File_Registry;
 package body Security.OAuth.Servers.Tests is
 
-   use Auth.Tests;
+   use Ada.Strings.Unbounded;
    use File_Registry;
 
    package Caller is new Util.Test_Caller (Test, "Security.OAuth.Servers");
+
+   overriding
+   function Get_Parameter (Params : in Test_Parameters;
+                           Name   : in String) return String is
+   begin
+      if Params.Params.Contains (Name) then
+         return Params.Params.Element (Name);
+      else
+         return "";
+      end if;
+   end Get_Parameter;
+
+   procedure Set_Parameter (Params : in out Test_Parameters;
+                            Name   : in String;
+                            Value  : in String) is
+   begin
+      Params.Params.Include (Name, Value);
+   end Set_Parameter;
 
    procedure Add_Tests (Suite : in Util.Tests.Access_Test_Suite) is
    begin

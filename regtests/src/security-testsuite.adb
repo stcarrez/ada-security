@@ -4,7 +4,6 @@
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
-with Security.Auth.Tests;
 with Security.Permissions.Tests;
 with Security.Policies.Tests;
 with Security.JWT.Tests;
@@ -20,7 +19,6 @@ package body Security.Testsuite is
    begin
       Security.Random.Tests.Add_Tests (Ret);
       Security.JWT.Tests.Add_Tests (Ret);
-      Security.Auth.Tests.Add_Tests (Ret);
       Security.Permissions.Tests.Add_Tests (Ret);
       Security.Policies.Tests.Add_Tests (Ret);
       Security.OAuth.Clients.Tests.Add_Tests (Ret);

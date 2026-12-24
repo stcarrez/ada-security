@@ -5,13 +5,27 @@
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 
+with Util.Strings.Maps;
 with Util.Tests;
+with Security.Auth;
 
 package Security.OAuth.Servers.Tests is
 
    procedure Add_Tests (Suite : in Util.Tests.Access_Test_Suite);
 
    type Test is new Util.Tests.Test with null record;
+
+   type Test_Parameters is new Security.Auth.Parameters with record
+      Params : Util.Strings.Maps.Map;
+   end record;
+
+   overriding
+   function Get_Parameter (Params : in Test_Parameters;
+                           Name   : in String) return String;
+
+   procedure Set_Parameter (Params : in out Test_Parameters;
+                            Name   : in String;
+                            Value  : in String);
 
    --  Test the application manager.
    procedure Test_Application_Manager (T : in out Test);
