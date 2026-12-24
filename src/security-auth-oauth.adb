@@ -21,7 +21,7 @@ package body Security.Auth.OAuth is
    overriding
    procedure Initialize (Realm     : in out Manager;
                          Params    : in Parameters'Class;
-                         Provider  : in String := PROVIDER_OPENID) is
+                         Provider  : in String) is
    begin
       Realm.App.Set_Application_Identifier (Params.Get_Parameter (Provider & ".client_id"));
       Realm.App.Set_Application_Secret (Params.Get_Parameter (Provider & ".secret"));
@@ -33,11 +33,9 @@ package body Security.Auth.OAuth is
    end Initialize;
 
    --  ------------------------------
-   --  Discover the OpenID provider that must be used to authenticate the user.
+   --  Discover the authentication provider that must be used to authenticate the user.
    --  The <b>Name</b> can be an URL or an alias that identifies the provider.
-   --  A cached OpenID provider can be returned.
-   --  Read the XRDS document from the URI and initialize the OpenID provider end point.
-   --  (See OpenID Section 7.3 Discovery)
+   --  For OAuth 2.0 providers, the discovery step records the provider URL in the end point.
    --  ------------------------------
    overriding
    procedure Discover (Realm  : in out Manager;
@@ -49,9 +47,9 @@ package body Security.Auth.OAuth is
    end Discover;
 
    --  ------------------------------
-   --  Associate the application (relying party) with the OpenID provider.
-   --  The association can be cached.
-   --  (See OpenID Section 8 Establishing Associations)
+   --  Associate the application (relying party) with the authentication provider.
+   --  The association can be cached.  For OAuth 2.0 providers, the association holds
+   --  the state and nonce that are used to build the authentication URL.
    --  ------------------------------
    overriding
    procedure Associate (Realm  : in out Manager;

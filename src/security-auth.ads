@@ -10,12 +10,9 @@ with Ada.Finalization;
 
 --  = Authentication =
 --  The `Security.Auth` package implements an authentication framework that is
---  suitable for OpenID 2.0, OAuth 2.0 and later for OpenID Connect.  It allows an application
+--  suitable for OAuth 2.0 and OpenID Connect.  It allows an application
 --  to authenticate users using an external authorization server such as Google, Facebook,
---  Google +, Twitter and others.
---
---  See OpenID Authentication 2.0 - Final
---  https://openid.net/specs/openid-authentication-2_0.html
+--  Yahoo!, GitHub and others.
 --
 --  See OpenID Connect Core 1.0
 --  https://openid.net/specs/openid-connect-core-1_0.html
@@ -29,7 +26,7 @@ with Ada.Finalization;
 --
 --  There are basically two steps that an application must implement:
 --
---    * `Discovery`: to resolve and use the OpenID provider and redirect the user to the
+--    * `Discovery`: to resolve and use the authentication provider and redirect the user to the
 --      provider authentication form.
 --    * `Verify`: to decode the authentication and check its result.
 --
@@ -38,7 +35,8 @@ with Ada.Finalization;
 --  The authentication process is the following:
 --
 --    * The application should redirect the user to the authentication URL.
---    * The OpenID provider authenticate the user and redirects the user to the callback CB.
+--    * The authentication provider authenticates the user and redirects the user to the
+--      callback CB.
 --    * The association is decoded from the callback parameter.
 --    * The `Verify` procedure is called with the association to check the result and
 --      obtain the authentication results.
@@ -53,34 +51,33 @@ with Ada.Finalization;
 --  the Auth realm and set the authentication return callback URL.  The return callback
 --  must be a valid URL that is based on the realm.  Example:
 --
---    Mgr.Initialize (Name      => "http://app.site.com/auth",
---                    Return_To => "http://app.site.com/auth/verify",
---                    Realm     => "openid");
+--    Mgr.Initialize (Params, "google-plus");
 --
 --  After this initialization, the authentication manager can be used in the authentication
 --  process.
 --
---  @include security-auth-openid.ads
 --  @include security-auth-oauth-googleplus.ads
 --
 --  == Discovery: creating the authentication URL ==
 --  The first step is to create an authentication URL to which the user must be redirected.
---  In this step, we have to create an OpenID manager, discover the OpenID provider,
---  do the association and get an <b>End_Point</b>.  The OpenID provider is specified as an
---  URL, below is an example for Google OpenID:
+--  In this step, we have to create an authentication manager, discover the provider,
+--  do the association and get an <b>End_Point</b>.  The provider is specified as an
+--  URL or as an alias that identifies the provider, below is an example for GitHub:
 --
---    Provider : constant String := "https://www.google.com/accounts/o8/id";
+--    Provider : constant String := "https://github.com/login/oauth/authorize";
 --    OP       : Security.Auth.End_Point;
 --    Assoc    : constant Security.Auth.Association_Access := new Security.Auth.Association;
 --
 --  The following steps are performed:
 --
---    * The <b>Discover</b> procedure is called to retrieve from the OpenID provider the XRDS
---      stream and identify the provider.  An <b>End_Point</b> is returned in <tt>OP</tt>.
+--    * The <b>Discover</b> procedure is called to identify the provider.  An
+--      <b>End_Point</b> is returned in <tt>OP</tt>.  The discovery step does nothing for
+--      providers based on OAuth 2.0.
 --    * The <b>Associate</b> procedure is called to make the association with the <b>End_Point</b>.
---      The <b>Association</b> record holds session, and authentication.
+--      The <b>Association</b> record holds the state and nonce used to build the
+--      authentication URL.
 --
---    Mgr.Discover (Provider, OP);  --  Yadis discovery (get the XRDS file).
+--    Mgr.Discover (Provider, OP);
 --    Mgr.Associate (OP, Assoc.all);--  Associate and get an end-point with a key.
 --
 --  After this first step, you must manage to save the association in the HTTP session.
@@ -91,7 +88,7 @@ with Ada.Finalization;
 --  == Verify: acknowledge the authentication in the callback URL ==
 --  The second step is done when the user has finished the authentication successfully or not.
 --  For this step, the application must get back the association that was saved in the session.
---  It must also prepare a parameters object that allows the OpenID framework to get the
+--  It must also prepare a parameters object that allows the authentication framework to get the
 --  URI parameters from the return callback.
 --
 --    Assoc      : Association_Access := ...;  --  Get the association saved in the session.
@@ -114,10 +111,7 @@ with Ada.Finalization;
 --
 package Security.Auth is
 
-   --  Use an authentication server implementing OpenID 2.0.
-   PROVIDER_OPENID   : constant String := "openid";
-
-   --  Use the Facebook OAuth 2.0 - draft 12 authentication server.
+   --  Use the Facebook OAuth 2.0 authentication server.
    PROVIDER_FACEBOOK : constant String := "facebook";
 
    --  Use the Google+ OpenID Connect Basic Client
@@ -226,25 +220,23 @@ package Security.Auth is
    --  Initialize the authentication realm.
    procedure Initialize (Realm  : in out Manager;
                          Params : in Parameters'Class;
-                         Name   : in String := PROVIDER_OPENID);
+                         Name   : in String);
    procedure Initialize (Realm   : in out Manager;
                          Params  : in Parameters'Class;
                          Factory : not null
                          access function (Name : in String) return Manager_Access;
-                         Name    : in String := PROVIDER_OPENID);
+                         Name    : in String);
 
    --  Discover the authentication provider that must be used to authenticate the user.
    --  The <b>Name</b> can be an URL or an alias that identifies the provider.
-   --  A cached OpenID provider can be returned.  The discover step may do nothing for
-   --  authentication providers based on OAuth.
-   --  (See OpenID Section 7.3 Discovery)
+   --  A cached provider can be returned.  The discover step may do nothing for
+   --  authentication providers based on OAuth 2.0.
    procedure Discover (Realm  : in out Manager;
                        Name   : in String;
                        Result : out End_Point);
 
    --  Associate the application (relying party) with the authentication provider.
    --  The association can be cached.
-   --  (See OpenID Section 8 Establishing Associations)
    procedure Associate (Realm  : in out Manager;
                         OP     : in End_Point;
                         Result : out Association);
@@ -261,7 +253,8 @@ package Security.Auth is
                      Request : in Parameters'Class;
                      Result  : out Authentication);
 
-   --  Default factory used by `Initialize`.  It supports OpenID, Google, Facebook.
+   --  Default factory used by `Initialize`.  It supports the OAuth 2.0 and OpenID Connect
+   --  providers: Facebook, Google+, Yahoo! and GitHub.
    function Default_Factory (Provider : in String) return Manager_Access;
 
    type Factory_Access is not

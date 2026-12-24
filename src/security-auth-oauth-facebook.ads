@@ -18,7 +18,7 @@ package Security.Auth.OAuth.Facebook is
    overriding
    procedure Initialize (Realm     : in out Manager;
                          Params    : in Parameters'Class;
-                         Provider  : in String := PROVIDER_OPENID);
+                         Provider  : in String);
 
    --  Verify the OAuth access token and retrieve information about the user.
    overriding

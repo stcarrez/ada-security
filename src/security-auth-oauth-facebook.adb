@@ -96,7 +96,7 @@ package body Security.Auth.OAuth.Facebook is
    overriding
    procedure Initialize (Realm     : in out Manager;
                          Params    : in Parameters'Class;
-                         Provider  : in String := PROVIDER_OPENID) is
+                         Provider  : in String) is
       Client : constant String := Params.Get_Parameter (Provider & ".client_id");
       Secret : constant String := Params.Get_Parameter (Provider & ".secret");
    begin

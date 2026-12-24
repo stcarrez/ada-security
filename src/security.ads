@@ -7,7 +7,7 @@
 
 --  = Security =
 --  The `Security` package provides a security framework that allows
---  an application to use OpenID or OAuth security frameworks.  This security
+--  an application to use OAuth 2.0 or OpenID Connect security frameworks.  This security
 --  framework was first developed within the Ada Server Faces project.
 --  It was moved to a separate project so that it can easily be used with AWS.
 --  This package defines abstractions that are close or similar to Java
@@ -22,7 +22,7 @@
 --  * **Principal**:
 --    The `Principal` is the entity that can be authenticated.  A principal is obtained
 --    after successful authentication of a user or of a system through an authorization process.
---    The OpenID or OAuth authentication processes generate such security principal.
+--    The OAuth 2.0 or OpenID Connect authentication processes generate such security principal.
 --
 --  * **Permission**:
 --    The `Permission` represents an access to a system or application resource.
@@ -44,7 +44,7 @@
 --
 --  A user is authenticated through an authentication system which creates a `Principal`
 --  instance that identifies the user (green).  The security framework provides two authentication
---  systems: OpenID and OAuth 2.0 OpenID Connect.
+--  systems: OAuth 2.0 and OpenID Connect.
 --
 --  [images/ModelOverview.png]
 --
@@ -59,7 +59,7 @@
 --  @include security-permissions.ads
 --
 --  == Principal ==
---  A principal is created by using either the [Security_Auth OpenID],
+--  A principal is created by using either the [Security_Auth OAuth/OpenID Connect],
 --  the [Security_OAuth OAuth] or another authentication mechanism.  The authentication produces
 --  an object that must implement the `Principal` interface.  For example:
 --

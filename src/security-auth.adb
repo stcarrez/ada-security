@@ -1,5 +1,5 @@
 -----------------------------------------------------------------------
---  security-openid -- OpenID 2.0 Support
+--  security-auth -- Authentication Support
 --  Copyright (C) 2009, 2010, 2011, 2012, 2013, 2020, 2022 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
@@ -7,7 +7,6 @@
 with Ada.Unchecked_Deallocation;
 with Util.Log.Loggers;
 
-with Security.Auth.OpenID;
 with Security.Auth.OAuth.Facebook;
 with Security.Auth.OAuth.Googleplus;
 with Security.Auth.OAuth.Yahoo;
@@ -138,14 +137,12 @@ package body Security.Auth is
    end Create_Principal;
 
    --  ------------------------------
-   --  Default factory used by `Initialize`.  It supports OpenID, Google, Facebook.
+   --  Default factory used by `Initialize`.  It supports the OAuth 2.0 and OpenID Connect
+   --  providers: Facebook, Google+, Yahoo! and GitHub.
    --  ------------------------------
    function Default_Factory (Provider : in String) return Manager_Access is
    begin
-      if Provider = PROVIDER_OPENID then
-         return new Security.Auth.OpenID.Manager;
-
-      elsif Provider = PROVIDER_FACEBOOK then
+      if Provider = PROVIDER_FACEBOOK then
          return new Security.Auth.OAuth.Facebook.Manager;
 
       elsif Provider = PROVIDER_GOOGLE_PLUS then
@@ -164,11 +161,11 @@ package body Security.Auth is
    end Default_Factory;
 
    --  ------------------------------
-   --  Initialize the OpenID realm.
+   --  Initialize the authentication realm.
    --  ------------------------------
    procedure Initialize (Realm  : in out Manager;
                          Params : in Parameters'Class;
-                         Name   : in String := PROVIDER_OPENID) is
+                         Name   : in String) is
    begin
       Initialize (Realm, Params, Def_Factory, Name);
    end Initialize;
@@ -177,7 +174,7 @@ package body Security.Auth is
                          Params  : in Parameters'Class;
                          Factory : not null
                          access function (Name : in String) return Manager_Access;
-                         Name    : in String := PROVIDER_OPENID) is
+                         Name    : in String) is
       Provider : constant String := Params.Get_Parameter ("auth.provider." & Name);
       Impl     : constant Manager_Access := Factory (Provider);
    begin
@@ -191,10 +188,9 @@ package body Security.Auth is
    end Initialize;
 
    --  ------------------------------
-   --  Discover the OpenID provider that must be used to authenticate the user.
+   --  Discover the authentication provider that must be used to authenticate the user.
    --  The <b>Name</b> can be an URL or an alias that identifies the provider.
-   --  A cached OpenID provider can be returned.
-   --  (See OpenID Section 7.3 Discovery)
+   --  A cached provider can be returned.
    --  ------------------------------
    procedure Discover (Realm  : in out Manager;
                        Name   : in String;
@@ -209,9 +205,8 @@ package body Security.Auth is
    end Discover;
 
    --  ------------------------------
-   --  Associate the application (relying party) with the OpenID provider.
+   --  Associate the application (relying party) with the authentication provider.
    --  The association can be cached.
-   --  (See OpenID Section 8 Establishing Associations)
    --  ------------------------------
    procedure Associate (Realm  : in out Manager;
                         OP     : in End_Point;
@@ -243,9 +238,9 @@ package body Security.Auth is
                          Message : in String) is
    begin
       if Status /= AUTHENTICATED then
-         Log.Error ("OpenID verification failed: {0}", Message);
+         Log.Error ("Authentication failed: {0}", Message);
       else
-         Log.Info ("OpenID verification: {0}", Message);
+         Log.Info ("Authentication succeeded: {0}", Message);
       end if;
       Result.Status := Status;
    end Set_Result;
@@ -267,7 +262,7 @@ package body Security.Auth is
 
    function To_String (OP : End_Point) return String is
    begin
-      return "openid://" & To_String (OP.URL);
+      return To_String (OP.URL);
    end To_String;
 
    function To_String (Assoc : Association) return String is

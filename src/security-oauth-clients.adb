@@ -109,7 +109,8 @@ package body Security.OAuth.Clients is
    function Get_State (App   : in Application;
                        Nonce : in String) return String is
       Data : constant String := Nonce & To_String (App.Client_Id) & To_String (App.Callback);
-      Hmac : constant String := Util.Encoders.HMAC.SHA256.Sign_Base64 (Key  => To_String (App.Secret),
+      Hmac : constant String
+        := Util.Encoders.HMAC.SHA256.Sign_Base64 (Key  => To_String (App.Secret),
                                                                       Data => Data,
                                                                       URL  => True);
       Last : Natural := Hmac'Last;
