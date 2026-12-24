@@ -1,6 +1,9 @@
 Version 1.7.0  - Under development
   - Add JWT support in `Security.JWT` with HS256, RS256, EdDSA and ES256 signatures
     (`Sign`/`Verify`).
+  - Remove the OpenID 2.0 support (`Security.Auth.OpenID`, `PROVIDER_OPENID`).
+    Use the OAuth 2.0 / OpenID Connect providers instead (Facebook, Google+, Yahoo!,
+    GitHub).
 
 Version 1.6.0  - Jun 2026
   - Fix #11: Ada.Calendar.Conversions.To_Struct_Timespec is deprecated
