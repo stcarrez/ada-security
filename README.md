@@ -13,13 +13,11 @@
 
 Ada Security provides a security framework which allows applications to define
 and enforce security policies. This framework allows users to authenticate by using
-[OpenID Authentication 2.0](https://openid.net/specs/openid-authentication-2_0.html)
-as well as [OAuth 2.0](https://oauth.net/2/) protocol.
+[OAuth 2.0](https://oauth.net/2/) and [OpenID Connect](https://openid.net/connect/) protocols.
 It allows a web application to integrate easily with Yahoo!, Gitlab, Github, Facebook and
 Google+ authentication systems.
 The Ada05 library includes:
 
-* An OpenID client authentication,
 * An OAuth 2.0 client authentication,
 * An OpenID Connect authentication framework,
 * An OAuth 2.0 server authentication framework,
@@ -120,7 +118,7 @@ make test
 
 ## Samples
 
-The package provides a simple AWS server that illustrates the OpenID and OpenConnect
+The package provides a simple AWS server that illustrates the OAuth 2.0 and OpenID Connect
 authentication.  Because OAuth2 relies exclusively on HTTPS, you must use an AWS
 server that has the SSL support.  Build it as follows:
 
