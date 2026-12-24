@@ -103,10 +103,19 @@ package body Security.JWT is
    function Get_Time (From : in Util.Properties.Manager;
                       Name : in String) return Ada.Calendar.Time is
       Value : constant String := From.Get (Name);
-      Nsec  : constant Util.Dates.Nanosecond_Type
-        := Util.Dates.Nanosecond_Type'Value (Value) * 1_000_000_000;
    begin
-      return Util.Dates.To_Ada_Time (Nsec);
+      if Value'Length = 0 then
+         raise Invalid_Token with "Missing claim " & Name;
+      end if;
+      declare
+         Nsec : constant Util.Dates.Nanosecond_Type
+           := Util.Dates.Nanosecond_Type'Value (Value) * 1_000_000_000;
+      begin
+         return Util.Dates.To_Ada_Time (Nsec);
+      end;
+   exception
+      when Constraint_Error =>
+         raise Invalid_Token with "Invalid numeric claim " & Name;
    end Get_Time;
 
    --  ------------------------------
@@ -277,6 +286,8 @@ package body Security.JWT is
    exception
       when Util.Serialize.IO.Parse_Error =>
          raise Invalid_Token with "Invalid JSON content";
+      when Util.Encoders.Encoding_Error | Util.Encoders.Not_Supported =>
+         raise Invalid_Token with "Invalid base64url content";
    end Decode;
 
    --  ------------------------------
