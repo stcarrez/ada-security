@@ -95,7 +95,6 @@ ul.openid-login a {
     border: 1px solid #ccc;
 }
 
-a.openid-orange em,
 a.openid-yahoo em,
 a.openid-facebook em,
 a.openid-google-plus em,
@@ -112,13 +111,6 @@ a.openid-google em {
 a.openid-yahoo em {
   background-position: 0 -39px;
   height: 25px;
-}
-div.openid-login a.openid-orange {
-   padding-left: 0;
-}
-a.openid-orange em {
-  background-position: 0 -242px;
-  height: 35px;
 }
 a.openid-facebook em {
   margin-top: 3px;

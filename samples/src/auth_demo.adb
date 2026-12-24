@@ -28,7 +28,7 @@ procedure Auth_Demo is
 begin
    if not AWS.Net.SSL.Is_Supported then
       Log.Error ("SSL is not supported by AWS.");
-      Log.Error ("SSL is required for the OpenID connector to connect to OpenID providers.");
+      Log.Error ("SSL is required to connect to the OAuth 2.0 / OpenID Connect providers.");
       Log.Error ("Please, rebuild AWS with SSL support.");
       return;
    end if;

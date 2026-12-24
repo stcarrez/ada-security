@@ -11,18 +11,17 @@ with Util.Properties;
 with Security.Auth;
 package Auth_CB is
 
-   --  Implement the first step of authentication: discover the OpenID (if any) provider,
+   --  Implement the first step of authentication: discover the authentication provider,
    --  create the authorization request and redirect the user to the authorization server.
    --  Some authorization data is saved in the session for the verify process.
    --  The authorization provider is defined according to the base URI which is configured
    --  by the <tt>Auth_Config</tt> properties.  The following names are recognized:
    --
-   --    google yahoo orange facebook
+   --    yahoo gitlab github facebook google-plus
    --
    --  Each authorization provider has its own set of configuration parameter which defines
-   --  what implementation to use (OpenID or OAuth) and how to configure and connect
-   --  to the server.  The google, yahoo and orange map to the <tt>openid</tt> implementation.
-   --  The facebook maps to the <tt>facebook</tt> implementation (based on OAuth).
+   --  what implementation to use (OAuth 2.0 or OpenID Connect) and how to configure and
+   --  connect to the server.
 
    function Get_Authorization (Request : in AWS.Status.Data) return AWS.Response.Data;
 

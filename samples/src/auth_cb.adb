@@ -18,7 +18,7 @@ package body Auth_CB is
    Log : constant Util.Log.Loggers.Logger := Util.Log.Loggers.Create ("Auth_CB");
 
    --  Name of the session attribute which holds information about the active authentication.
-   OPENID_ASSOC_ATTRIBUTE : constant String := "openid-assoc";
+   AUTH_ASSOC_ATTRIBUTE : constant String := "auth-assoc";
 
    USER_INFO_ATTRIBUTE    : constant String := "user-info";
 
@@ -51,13 +51,13 @@ package body Auth_CB is
       if Pos = 0 then
          return "";
       else
-         Log.Info ("OpenID authentication with {0}", URI);
+         Log.Info ("Authentication with {0}", URI);
          return URI (Pos + 1 .. URI'Last);
       end if;
    end Get_Auth_Name;
 
    --  ------------------------------
-   --  Implement the first step of authentication: discover the OpenID (if any) provider,
+   --  Implement the first step of authentication: discover the authentication provider,
    --  create the authorization request and redirect the user to the authorization server.
    --  Some authorization data is saved in the session for the verify process.
    --  ------------------------------
@@ -74,21 +74,21 @@ package body Auth_CB is
 
       Mgr.Initialize (Config, Name);
 
-      --  Yadis discovery (get the XRDS file).  This step does nothing for OAuth.
+      --  Discover the provider.  This step does nothing for OAuth 2.0 providers.
       Mgr.Discover (URL, OP);
 
-      --  Associate to the OpenID provider and get an end-point with a key.
+      --  Associate to the provider and get the state/nonce used in the auth URL.
       Mgr.Associate (OP, Assoc);
 
       --  Save the association in the HTTP session and
-      --  redirect the user to the OpenID provider.
+      --  redirect the user to the authentication provider.
       declare
          Auth_URL : constant String := Mgr.Get_Authentication_URL (OP, Assoc);
          SID      : constant AWS.Session.Id := AWS.Status.Session (Request);
       begin
          Log.Info ("Redirect to auth URL: {0}", Auth_URL);
 
-         Auth_Session.Set (SID, OPENID_ASSOC_ATTRIBUTE, Assoc);
+         Auth_Session.Set (SID, AUTH_ASSOC_ATTRIBUTE, Assoc);
          return AWS.Response.URL (Location => Auth_URL);
       end;
    end Get_Authorization;
@@ -124,17 +124,17 @@ package body Auth_CB is
       Params     : Auth_Params;
       SID        : constant AWS.Session.Id := AWS.Status.Session (Request);
    begin
-      Log.Info ("Verify openid authentication");
+      Log.Info ("Verify authentication");
 
-      if not AWS.Session.Exist (SID, OPENID_ASSOC_ATTRIBUTE) then
-         Log.Warn ("Session has expired during OpenID authentication process");
+      if not AWS.Session.Exist (SID, AUTH_ASSOC_ATTRIBUTE) then
+         Log.Warn ("Session has expired during authentication process");
          return AWS.Response.Build ("text/html", "Session has expired", AWS.Messages.S403);
       end if;
 
-      Assoc := Auth_Session.Get (SID, OPENID_ASSOC_ATTRIBUTE);
+      Assoc := Auth_Session.Get (SID, AUTH_ASSOC_ATTRIBUTE);
 
       --  Cleanup the session and drop the association end point.
-      AWS.Session.Remove (SID, OPENID_ASSOC_ATTRIBUTE);
+      AWS.Session.Remove (SID, AUTH_ASSOC_ATTRIBUTE);
 
       Mgr.Initialize (Name   => Security.Auth.Get_Provider (Assoc),
                       Params => Config);
@@ -156,7 +156,7 @@ package body Auth_CB is
       User_Session.Set (SID, USER_INFO_ATTRIBUTE, Credential);
 
       declare
-         URL  : constant String := Config.Get_Parameter ("openid.success_url");
+         URL  : constant String := Config.Get_Parameter ("auth.success_url");
       begin
          Log.Info ("Redirect user to success URL: {0}", URL);
 
