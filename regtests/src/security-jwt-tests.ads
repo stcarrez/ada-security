@@ -16,6 +16,10 @@ package Security.JWT.Tests is
    --  Test Decode operation with errors.
    procedure Test_Decode_Error (T : in out Test);
 
+   --  Test that Decode and the claim getters raise Invalid_Token and no other
+   --  exception on malformed input.
+   procedure Test_Decode_Exception_Leaks (T : in out Test);
+
    --  Test the HS256 Sign and Verify operations.
    procedure Test_HS256 (T : in out Test);
 

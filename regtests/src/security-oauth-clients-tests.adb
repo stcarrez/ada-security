@@ -76,6 +76,11 @@ package body Security.OAuth.Clients.Tests is
          T.Assert (State'Length > 25, "State is too small: " & State);
          T.Assert (Ada.Strings.Fixed.Index (State, Nonce) = 0,
                    "The state must not contain the nonce");
+         --  The state is a base64url HMAC-SHA256: no '=' padding, no '.'.
+         T.Assert (Ada.Strings.Fixed.Index (State, "=") = 0,
+                   "The state must not contain '=' padding: " & State);
+         T.Assert (Ada.Strings.Fixed.Index (State, ".") = 0,
+                   "The state must not contain '.': " & State);
 
          --  Calling Get_State with the same nonce should produce the same result.
          Util.Tests.Assert_Equals (T, State, App.Get_State (Nonce), "Invalid state");

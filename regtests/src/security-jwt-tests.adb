@@ -157,6 +157,8 @@ package body Security.JWT.Tests is
                        Test_Get_Issued_At'Access);
       Caller.Add_Test (Suite, "Test Security.JWT.Decode (error)",
                        Test_Decode_Error'Access);
+      Caller.Add_Test (Suite, "Test Security.JWT.Decode exception leaks",
+                       Test_Decode_Exception_Leaks'Access);
       Caller.Add_Test (Suite, "Test Security.JWT.HS256 Sign/Verify",
                        Test_HS256'Access);
       Caller.Add_Test (Suite, "Test Security.JWT.RS256 Sign/Verify",
@@ -436,6 +438,15 @@ package body Security.JWT.Tests is
       end;
    end Test_ES256;
 
+   --  A JWT with a valid base64url/JSON header but invalid claims: the exp claim
+   --  is not a number.
+   K_BAD_EXP : constant String :=
+     "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJleHAiOiJhYmMifQ.AAAA";
+
+   --  A JWT without any exp claim.
+   K_NO_EXP : constant String :=
+     "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIxMjM0In0.AAAA";
+
    --  ------------------------------
    --  Test Decode operation with errors.
    --  ------------------------------
@@ -459,5 +470,62 @@ package body Security.JWT.Tests is
       when Invalid_Token =>
          null;
    end Test_Decode_Error;
+
+   --  ------------------------------
+   --  Test that Decode raises Invalid_Token (and not another exception) on
+   --  malformed base64url parts, and that the claim getters raise Invalid_Token
+   --  on missing or non-numeric claims.
+   --  ------------------------------
+   procedure Test_Decode_Exception_Leaks (T : in out Test) is
+      procedure Check_Invalid (Content : in String);
+
+      procedure Check_Invalid (Content : in String) is
+         R : Token;
+         pragma Unreferenced (R);
+      begin
+         R := Decode (Content);
+         T.Fail ("Decode did not raise Invalid_Token");
+      exception
+         when Invalid_Token =>
+            null;
+         when others =>
+            T.Fail ("Decode raised another exception instead of Invalid_Token");
+      end Check_Invalid;
+   begin
+      --  Invalid base64url characters in the parts.
+      Check_Invalid ("!!!.@@@.###");
+      --  Valid base64url but invalid JSON content.
+      Check_Invalid ("aGVhZA.cG9w.c2ln");
+      --  Non-numeric exp claim: Get_Expiration must raise Invalid_Token.
+      --  (the call is made in the statement part because a block's handlers do
+      --  not cover exceptions raised while elaborating its declarative part)
+      declare
+         R : constant Token := Decode (K_BAD_EXP);
+         E : Ada.Calendar.Time;
+         pragma Unreferenced (E);
+      begin
+         E := Get_Expiration (R);
+         T.Fail ("Get_Expiration did not raise on a non-numeric exp claim");
+      exception
+         when Invalid_Token =>
+            null;
+         when others =>
+            T.Fail ("Get_Expiration raised another exception instead of Invalid_Token");
+      end;
+      --  Missing exp claim: Get_Expiration must raise Invalid_Token.
+      declare
+         R : constant Token := Decode (K_NO_EXP);
+         E : Ada.Calendar.Time;
+         pragma Unreferenced (E);
+      begin
+         E := Get_Expiration (R);
+         T.Fail ("Get_Expiration did not raise on a missing exp claim");
+      exception
+         when Invalid_Token =>
+            null;
+         when others =>
+            T.Fail ("Get_Expiration raised another exception instead of Invalid_Token");
+      end;
+   end Test_Decode_Exception_Leaks;
 
 end Security.JWT.Tests;
