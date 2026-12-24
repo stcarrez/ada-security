@@ -1,11 +1,8 @@
 # Authentication
 The `Security.Auth` package implements an authentication framework that is
-suitable for OpenID 2.0, OAuth 2.0 and later for OpenID Connect.  It allows an application
+suitable for OAuth 2.0 and OpenID Connect.  It allows an application
 to authenticate users using an external authorization server such as Google, Facebook,
-Google +, Twitter and others.
-
-See [OpenID Authentication 2.0](https://openid.net/specs/openid-authentication-2_0.html) - Final
-https://openid.net/specs/openid-authentication-2_0.html
+Yahoo!, GitHub and others.
 
 See [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)
 https://openid.net/specs/openid-connect-core-1_0.html
@@ -19,7 +16,7 @@ for all these frameworks.
 
 There are basically two steps that an application must implement:
 
-  * `Discovery`: to resolve and use the OpenID provider and redirect the user to the
+  * `Discovery`: to resolve and use the authentication provider and redirect the user to the
   provider authentication form.
   * `Verify`: to decode the authentication and check its result.
 
@@ -28,7 +25,8 @@ There are basically two steps that an application must implement:
 The authentication process is the following:
 
   * The application should redirect the user to the authentication URL.
-  * The OpenID provider authenticate the user and redirects the user to the callback CB.
+  * The authentication provider authenticates the user and redirects the user to the
+  callback CB.
   * The association is decoded from the callback parameter.
   * The `Verify` procedure is called with the association to check the result and
   obtain the authentication results.
@@ -46,21 +44,11 @@ the Auth realm and set the authentication return callback URL.  The return callb
 must be a valid URL that is based on the realm.  Example:
 
 ```Ada
-Mgr.Initialize (Name      => "http://app.site.com/auth",
-                Return_To => "http://app.site.com/auth/verify",
-                Realm     => "openid");
+Mgr.Initialize (Params, "google-plus");
 ```
 
 After this initialization, the authentication manager can be used in the authentication
 process.
-
-## OpenID Configuration
-The Open ID provider needs the following configuration parameters:
-
-```Ada
-openid.realm          The OpenID realm parameter passed in the authentication URL.
-openid.callback_url   The OpenID return_to parameter.
-```
 
 ### Google+
 The Google+ authentication is based on OAuth 2.0 and the OpenID Connect Basic Client Profile.
@@ -69,25 +57,27 @@ See https://developers.google.com/accounts/docs/OAuth2Login
 
 ## Discovery: creating the authentication URL
 The first step is to create an authentication URL to which the user must be redirected.
-In this step, we have to create an OpenID manager, discover the OpenID provider,
-do the association and get an <b>End_Point</b>.  The OpenID provider is specified as an
-URL, below is an example for Google OpenID:
+In this step, we have to create an authentication manager, discover the provider,
+do the association and get an <b>End_Point</b>.  The provider is specified as an
+URL or as an alias that identifies the provider, below is an example for GitHub:
 
 ```Ada
-Provider : constant String := "https://www.google.com/accounts/o8/id";
+Provider : constant String := "https://github.com/login/oauth/authorize";
 OP       : Security.Auth.End_Point;
 Assoc    : constant Security.Auth.Association_Access := new Security.Auth.Association;
 ```
 
 The following steps are performed:
 
-  * The <b>Discover</b> procedure is called to retrieve from the OpenID provider the XRDS
-  stream and identify the provider.  An <b>End_Point</b> is returned in <tt>OP</tt>.
+  * The <b>Discover</b> procedure is called to identify the provider.  An
+  <b>End_Point</b> is returned in <tt>OP</tt>.  The discovery step does nothing for
+  providers based on OAuth 2.0.
   * The <b>Associate</b> procedure is called to make the association with the <b>End_Point</b>.
-  The <b>Association</b> record holds session, and authentication.
+  The <b>Association</b> record holds the state and nonce used to build the
+  authentication URL.
 
 ```Ada
-Mgr.Discover (Provider, OP);  --  Yadis discovery (get the XRDS file).
+Mgr.Discover (Provider, OP);
 Mgr.Associate (OP, Assoc.all);--  Associate and get an end-point with a key.
 ```
 
@@ -101,7 +91,7 @@ Auth_URL : constant String := Mgr.Get_Authentication_URL (OP, Assoc.all);
 ## Verify: acknowledge the authentication in the callback URL
 The second step is done when the user has finished the authentication successfully or not.
 For this step, the application must get back the association that was saved in the session.
-It must also prepare a parameters object that allows the OpenID framework to get the
+It must also prepare a parameters object that allows the authentication framework to get the
 URI parameters from the return callback.
 
 ```Ada
