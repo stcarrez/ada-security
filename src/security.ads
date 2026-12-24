@@ -86,4 +86,11 @@ package Security is
    --  Get the principal name.
    function Get_Name (From : in Principal) return String is abstract;
 
+private
+
+   --  Compare two strings in constant time to avoid timing attacks when
+   --  comparing a signature, a MAC or a secret.  Visible to the child
+   --  packages of `Security` (OAuth, JWT, Auth, ...).
+   function Secure_Equal (A : in String; B : in String) return Boolean;
+
 end Security;

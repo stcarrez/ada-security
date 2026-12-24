@@ -5,7 +5,6 @@
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 
-with Interfaces;
 with Util.Encoders;
 with Util.Strings;
 with Util.Dates;
@@ -68,24 +67,6 @@ package body Security.JWT is
       return B;
    end Strip_Padding;
 
-   --  ------------------------------
-   --  Compare two strings in constant time to avoid timing attacks when
-   --  comparing a signature.
-   --  ------------------------------
-   function Secure_Equal (A : in String; B : in String) return Boolean is
-      use type Interfaces.Unsigned_8;
-      Diff : Interfaces.Unsigned_8 := 0;
-   begin
-      if A'Length /= B'Length then
-         return False;
-      end if;
-      for I in 0 .. A'Length - 1 loop
-         Diff := Diff or (Interfaces.Unsigned_8 (Character'Pos (A (A'First + I)))
-                            xor Interfaces.Unsigned_8 (Character'Pos (B (B'First + I))));
-      end loop;
-      return Diff = 0;
-   end Secure_Equal;
-
    function To_Value (Date : in Ada.Calendar.Time) return Util.Properties.Value is
       Nsec : constant Util.Dates.Nanosecond_Type
         := Util.Dates.To_Nanoseconds (Date);
@@ -102,7 +83,9 @@ package body Security.JWT is
 
    function Get_Time (From : in Util.Properties.Manager;
                       Name : in String) return Ada.Calendar.Time is
-      Value : constant String := From.Get (Name);
+      --  Use the Get overload with a default: the plain Get raises NO_PROPERTY
+      --  when the claim is missing.
+      Value : constant String := From.Get (Name, "");
    begin
       if Value'Length = 0 then
          raise Invalid_Token with "Missing claim " & Name;

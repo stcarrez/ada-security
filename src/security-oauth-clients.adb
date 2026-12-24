@@ -13,7 +13,7 @@ with Util.Http.Headers;
 with Util.Http.Mimes;
 with Util.Properties.JSON;
 with Util.Properties.Form;
-with Util.Encoders.HMAC.SHA1;
+with Util.Encoders.HMAC.SHA256;
 with Security.Random;
 
 package body Security.OAuth.Clients is
@@ -109,13 +109,17 @@ package body Security.OAuth.Clients is
    function Get_State (App   : in Application;
                        Nonce : in String) return String is
       Data : constant String := Nonce & To_String (App.Client_Id) & To_String (App.Callback);
-      Hmac : String := Util.Encoders.HMAC.SHA1.Sign_Base64 (Key  => To_String (App.Secret),
-                                                            Data => Data,
-                                                            URL  => True);
+      Hmac : constant String := Util.Encoders.HMAC.SHA256.Sign_Base64 (Key  => To_String (App.Secret),
+                                                                      Data => Data,
+                                                                      URL  => True);
+      Last : Natural := Hmac'Last;
    begin
-      --  Avoid the '=' at end of HMAC since it could be replaced by %C20 which is annoying...
-      Hmac (Hmac'Last) := '.';
-      return Hmac;
+      --  Strip the '=' padding of the base64url encoding: it is not allowed in a
+      --  query parameter value and could be mangled (eg. replaced by %20).
+      while Last >= Hmac'First and then Hmac (Last) = '=' loop
+         Last := Last - 1;
+      end loop;
+      return Hmac (Hmac'First .. Last);
    end Get_State;
 
    --  ------------------------------
@@ -148,7 +152,8 @@ package body Security.OAuth.Clients is
                             State : in String) return Boolean is
       Hmac : constant String := Application'Class (App).Get_State (Nonce);
    begin
-      return Hmac = State;
+      --  Constant time comparison of the state value.
+      return Secure_Equal (Hmac, State);
    end Is_Valid_State;
 
    function Get_Expires (Props : in Util.Properties.Manager) return Natural is
@@ -185,7 +190,7 @@ package body Security.OAuth.Clients is
       URI : constant String := Ada.Strings.Unbounded.To_String (App.Request_URI);
    begin
       Log.Info ("Getting access token from {0}", URI);
-      Log.Info ("Post {0}", Data);
+      Log.Debug ("Post {0}", Data);
       begin
          Client.Set_Header (Util.Http.Headers.Content_Type, Util.Http.Mimes.Form);
          Client.Post (URL   => URI,

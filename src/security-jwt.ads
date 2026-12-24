@@ -105,7 +105,8 @@ package Security.JWT is
    --  verify the token signature.  The original encoded token is kept in the returned
    --  token so that the signature can be verified on the exact received bytes.
    --
-   --  Return the decoded token or raise an exception.
+   --  Return the decoded token or raise `Invalid_Token` when the token is
+   --  malformed (bad base64url part, invalid JSON content, wrong number of parts).
    function Decode (Content : in String) return Token;
 
    --  Set the issuer claim from the token (the "iss" claim).
@@ -160,10 +161,6 @@ private
 
    --  Strip the trailing '=' padding of a base64/base64url encoded string.
    function Strip_Padding (B : in String) return String;
-
-   --  Compare two strings in constant time to avoid timing attacks when
-   --  comparing a signature.
-   function Secure_Equal (A : in String; B : in String) return Boolean;
 
    type Token is record
       Header : Util.Properties.Manager;

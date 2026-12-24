@@ -245,7 +245,8 @@ package body Security.OAuth.File_Registry is
          Expect : constant String := User_Maps.Element (Pos);
          Hash   : constant String := Realm.Crypt_Password (Expect, Password);
       begin
-         if Hash /= Expect then
+         --  Constant time comparison of the password hash.
+         if not Secure_Equal (Hash, Expect) then
             Log.Info ("Verify user {0} - invalid password", Username);
             Auth := null;
             return;

@@ -295,7 +295,7 @@ package body Security.OAuth.Servers is
          Log.Info ("Missing authorization code request parameter");
          Grant.Error := INVALID_REQUEST'Access;
 
-      elsif App.Secret /= Secret then
+      elsif not Secure_Equal (To_String (App.Secret), Secret) then
          Log.Info ("Invalid application secret");
          Grant.Error := UNAUTHORIZED_CLIENT'Access;
 
@@ -352,7 +352,7 @@ package body Security.OAuth.Servers is
          Log.Info ("Missing password request parameter");
          Grant.Error := INVALID_REQUEST'Access;
 
-      elsif App.Secret /= Secret then
+      elsif not Secure_Equal (To_String (App.Secret), Secret) then
          Log.Info ("Invalid application secret");
          Grant.Error := UNAUTHORIZED_CLIENT'Access;
 
@@ -396,11 +396,22 @@ package body Security.OAuth.Servers is
    procedure Create_Token (Realm  : in Auth_Manager;
                            Ident  : in String;
                            Grant  : in out Grant_Type) is
-      Exp   : constant String := Format_Expire (Grant.Expires);
-      Data  : constant String := Exp & "." & Ident;
-      Hmac  : constant String := Auth_Manager'Class (Realm).Sign (Data);
    begin
-      Grant.Token := Ada.Strings.Unbounded.To_Unbounded_String (Data & "." & Hmac);
+      --  Also enforced here (and not only in `Token`) so that the authorize
+      --  code/implicit grant paths cannot forge tokens with a weak key.
+      if Length (Realm.Private_Key) < MIN_KEY_LENGTH then
+         Log.Error ("The private key is too short to generate a secure token");
+         Grant.Status := Invalid_Grant;
+         Grant.Error := SERVER_ERROR'Access;
+         return;
+      end if;
+      declare
+         Exp   : constant String := Format_Expire (Grant.Expires);
+         Data  : constant String := Exp & "." & Ident;
+         Hmac  : constant String := Auth_Manager'Class (Realm).Sign (Data);
+      begin
+         Grant.Token := Ada.Strings.Unbounded.To_Unbounded_String (Data & "." & Hmac);
+      end;
    end Create_Token;
 
    --  Validate the token by checking that it is well formed, it has not expired
@@ -424,8 +435,8 @@ package body Security.OAuth.Servers is
          Hmac : constant String
             := Auth_Manager'Class (Realm).Sign (Token (Token'First .. Pos2 - 1));
       begin
-         --  Check the HMAC signature part.
-         if Token (Pos2 + 1 .. Token'Last) /= Hmac then
+         --  Check the HMAC signature part (constant time comparison).
+         if not Secure_Equal (Token (Pos2 + 1 .. Token'Last), Hmac) then
             Log.Info ("Bad signature for access token {0}", Token);
             return Result;
          end if;

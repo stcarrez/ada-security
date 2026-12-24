@@ -393,9 +393,9 @@ package body Security.Auth.OpenID is
          R : constant Util.Encoders.SHA1.Base64_Digest
            := Util.Encoders.HMAC.SHA1.Sign_Base64 (Key, To_String (Sign));
       begin
-         Log.Info ("Signature: {0} - {1}", S, R);
-         if R /= S then
-            Set_Result (Result, INVALID_SIGNATURE, "openid.response_nonce is empty");
+         Log.Info ("Signature check for {0}", Request.Get_Parameter ("openid.claimed_id"));
+         if not Secure_Equal (R, S) then
+            Set_Result (Result, INVALID_SIGNATURE, "invalid openid.sig signature");
          else
             Set_Result (Result, AUTHENTICATED, "authenticated");
          end if;
