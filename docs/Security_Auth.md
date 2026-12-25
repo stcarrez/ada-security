@@ -105,7 +105,7 @@ the association, parameters and the authentication result.  The <b>Get_Status</b
 must be used to check that the authentication succeeded.
 
 ```Ada
-Mgr.Verify (Assoc.all, Params, Credential);
+Mgr.Verify (Assoc.all, Params, Keys, Credential);
 if Security.Auth.Get_Status (Credential) = Security.Auth.AUTHENTICATED then ...  -- Success.
 ```
 

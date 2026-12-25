@@ -52,6 +52,19 @@ The cache file is a JSON document with the following members:
 On `Load`, entries whose `expires` date is past are ignored.  The file only
 contains public keys.
 
+## JWT signature verification
+The `Verify` operations verify the signature of a JWT token with the keys
+of a key set (or of the issuer, retrieved with the key manager):
+
+```Ada
+Token : constant Security.JWT.Token := Security.JWT.Decode (ID_Token);
+Ok    : constant Boolean := Security.JWKS.Verify (Keys, Token, Issuer);
+```
+
+The `alg` header selects the algorithm (`RS256`, `ES256`, `EdDSA`) and, with
+the `kid` header, the key.  The verification done by the authentication
+providers can be disabled with `Set_Verify_Signature (Keys, False)`.
+
 ## OpenID configuration discovery
 The `Security.JWKS.Discovery` package retrieves the OpenID configuration
 document of an issuer as defined by [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414) (section 4): the document is
