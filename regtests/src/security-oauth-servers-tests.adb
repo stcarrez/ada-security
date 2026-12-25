@@ -4,14 +4,12 @@
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
-with Ada.Strings.Unbounded;
 
 with Util.Test_Caller;
 
 with Security.OAuth.File_Registry;
 package body Security.OAuth.Servers.Tests is
 
-   use Ada.Strings.Unbounded;
    use File_Registry;
 
    package Caller is new Util.Test_Caller (Test, "Security.OAuth.Servers");

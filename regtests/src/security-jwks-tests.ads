@@ -17,4 +17,6 @@ package Security.JWKS.Tests is
 
    procedure Test_Key_Manager (T : in out Test);
 
+   procedure Test_Verify (T : in out Test);
+
 end Security.JWKS.Tests;
