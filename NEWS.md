@@ -5,8 +5,13 @@ Version 1.7.0  - Under development
     `Security.JWKS.Discovery.Get_OpenID_Configuration`) and the JSON Web Key Set
     (RFC 7517, `Security.JWKS.Get_Key_Set`) published by an issuer.  The
     `Security.JWKS.Key_Manager` type caches the key sets (no global variable),
-    with load/save of the cache in a file and a configurable HTTP timeout
-    (`Set_Timeout`).
+    with load/save of the cache in a file, a configurable HTTP timeout
+    (`Set_Timeout`) and a signature verification enable flag
+    (`Set_Verify_Signature`).  `Security.JWKS.Verify` verifies a JWT signature
+    with a key set (RS256, ES256, EdDSA).
+  - The OpenID Connect providers (Google+, Yahoo!) now verify the `id_token`
+    signature (and the `exp`/`nbf` claims) in `Security.Auth.Verify` when a
+    `Security.JWKS.Key_Manager` is passed and the verification is enabled.
   - Remove the OpenID 2.0 support (`Security.Auth.OpenID`, `PROVIDER_OPENID`).
     Use the OAuth 2.0 / OpenID Connect providers instead (Facebook, Google+, Yahoo!,
     GitHub).
