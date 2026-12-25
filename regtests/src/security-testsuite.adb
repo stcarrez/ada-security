@@ -7,6 +7,7 @@
 with Security.Permissions.Tests;
 with Security.Policies.Tests;
 with Security.JWT.Tests;
+with Security.JWKS.Tests;
 with Security.OAuth.Clients.Tests;
 with Security.OAuth.Servers.Tests;
 with Security.Random.Tests;
@@ -19,6 +20,7 @@ package body Security.Testsuite is
    begin
       Security.Random.Tests.Add_Tests (Ret);
       Security.JWT.Tests.Add_Tests (Ret);
+      Security.JWKS.Tests.Add_Tests (Ret);
       Security.Permissions.Tests.Add_Tests (Ret);
       Security.Policies.Tests.Add_Tests (Ret);
       Security.OAuth.Clients.Tests.Add_Tests (Ret);
