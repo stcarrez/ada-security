@@ -140,7 +140,9 @@ package body Auth_CB is
                       Params => Config);
 
       --  Verify that what we receive through the callback matches the association key.
-      Mgr.Verify (Assoc, Params, Credential);
+      --  The key manager is passed to verify the id_token signature (it can be
+      --  disabled with Security.JWKS.Set_Verify_Signature (Keys, False)).
+      Mgr.Verify (Assoc, Params, Keys, Credential);
       if Security.Auth.Get_Status (Credential) /= Security.Auth.AUTHENTICATED then
          Log.Info ("Authentication has failed");
          return AWS.Response.Build ("text/html", "Authentication failed", AWS.Messages.S403);

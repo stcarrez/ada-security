@@ -9,6 +9,7 @@ with AWS.Response;
 with AWS.Status;
 with Util.Properties;
 with Security.Auth;
+with Security.JWKS;
 package Auth_CB is
 
    --  Implement the first step of authentication: discover the authentication provider,
@@ -41,5 +42,10 @@ package Auth_CB is
                            Name   : in String) return String;
 
    Config : Auth_Config;
+
+   --  The key manager used to verify the `id_token` signatures of the OpenID
+   --  Connect providers.  It is created by the application (never by the
+   --  `Security.Auth.OAuth` package) and passed to the `Verify` operation.
+   Keys : Security.JWKS.Key_Manager;
 
 end Auth_CB;
