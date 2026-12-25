@@ -1,6 +1,12 @@
 Version 1.7.0  - Under development
   - Add JWT support in `Security.JWT` with HS256, RS256, EdDSA and ES256 signatures
     (`Sign`/`Verify`).
+  - Add `Security.JWKS` package to retrieve the OpenID configuration (RFC 8414,
+    `Security.JWKS.Discovery.Get_OpenID_Configuration`) and the JSON Web Key Set
+    (RFC 7517, `Security.JWKS.Get_Key_Set`) published by an issuer.  The
+    `Security.JWKS.Key_Manager` type caches the key sets (no global variable),
+    with load/save of the cache in a file and a configurable HTTP timeout
+    (`Set_Timeout`).
   - Remove the OpenID 2.0 support (`Security.Auth.OpenID`, `PROVIDER_OPENID`).
     Use the OAuth 2.0 / OpenID Connect providers instead (Facebook, Google+, Yahoo!,
     GitHub).
