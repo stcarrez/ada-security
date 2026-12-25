@@ -41,7 +41,7 @@ RS256 algorithm: RSASSA-PKCS1-v1_5 with SHA-256 (RFC 7518, section 3.3) using
 an RSA key pair.
 
 The RSA public key is typically obtained from the `n` and `e` members of a
-JSON Web Key (JWK, RFC 7517) published by the issuer, loaded with
+JSON Web Key (JWK, [RFC 7517](https://www.rfc-editor.org/rfc/rfc7517)) published by the issuer, loaded with
 `Util.Encoders.RSA.Load_Public_Key`:
 
 ```Ada

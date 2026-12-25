@@ -5,6 +5,8 @@ nav:
   - Installation: Installation.md
   - Overview: Security.md
   - Authentication: Security_Auth.md
+  - JWT: Security_JWT.md
+  - JWKS: Security_JWKS.md
   - OAuth2: Security_OAuth.md
   - Policies: Security_Policies.md
 theme: readthedocs
