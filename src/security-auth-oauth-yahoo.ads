@@ -5,6 +5,7 @@
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 
+with Security.JWKS;
 with Security.OAuth.Clients;
 package Security.Auth.OAuth.Yahoo is
 
@@ -20,6 +21,7 @@ package Security.Auth.OAuth.Yahoo is
                                   Assoc   : in Association;
                                   Request : in Parameters'Class;
                                   Token   : in Security.OAuth.Clients.Access_Token_Access;
+                                  Keys    : in out Security.JWKS.Key_Manager;
                                   Result  : in out Authentication);
 
 end Security.Auth.OAuth.Yahoo;

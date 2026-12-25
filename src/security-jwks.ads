@@ -12,6 +12,8 @@ with Ada.Strings.Hash;
 with Ada.Strings.Unbounded;
 with Util.Beans.Objects;
 
+with Security.JWT;
+
 --  = JSON Web Key Set =
 --  The `Security.JWKS` package retrieves and parses a JSON Web Key Set (JWKS)
 --  as defined by RFC 7517.  The key set is published by an OpenID Connect
@@ -57,6 +59,17 @@ with Util.Beans.Objects;
 --
 --  On `Load`, entries whose `expires` date is past are ignored.  The file only
 --  contains public keys.
+--
+--  == JWT signature verification ==
+--  The `Verify` operations verify the signature of a JWT token with the keys
+--  of a key set (or of the issuer, retrieved with the key manager):
+--
+--    Token : constant Security.JWT.Token := Security.JWT.Decode (ID_Token);
+--    Ok    : constant Boolean := Security.JWKS.Verify (Keys, Token, Issuer);
+--
+--  The `alg` header selects the algorithm (`RS256`, `ES256`, `EdDSA`) and, with
+--  the `kid` header, the key.  The verification done by the authentication
+--  providers can be disabled with `Set_Verify_Signature (Keys, False)`.
 --
 --  @include security-jwks-discovery.ads
 package Security.JWKS is
@@ -169,6 +182,37 @@ package Security.JWKS is
    procedure Save (Keys : in out Key_Manager;
                    Path : in String);
 
+   --  Enable or disable the JWT signature verification.  When disabled, the
+   --  `Verify` operations that take a key manager skip the signature check.
+   --  The verification is enabled by default.
+   procedure Set_Verify_Signature (Keys    : in out Key_Manager;
+                                   Enabled : in Boolean);
+
+   --  Returns True when the JWT signature verification is enabled.
+   function Get_Verify_Signature (Keys : in Key_Manager) return Boolean;
+
+   --  ------------------------------
+   --  JWT signature verification
+   --  ------------------------------
+   --  Verify the signature of the JWT token with the keys of the key set.
+   --  The `alg` header selects the algorithm and, with the `kid` header, the
+   --  key of the set.  Returns False when the algorithm is not supported
+   --  (`RS256`, `ES256` and `EdDSA` are supported), when no key matches, or
+   --  when the signature is invalid.
+   function Verify (From : in Security.JWT.Token;
+                    Keys : in Key_Set) return Boolean;
+
+   --  Retrieve the keys of the issuer (OpenID configuration discovery and
+   --  `jwks_uri`) using the key manager and verify the signature of the given
+   --  decoded token (`From`, the `id_token` decoded by `Security.JWT.Decode`).
+   --  When an unknown `kid` is found, the key set is refreshed once (rate
+   --  limited) to handle the provider key rotation.
+   --  Returns False when the document cannot be retrieved, the algorithm is not
+   --  supported, no key matches or the signature is invalid.
+   function Verify (Keys   : in out Key_Manager;
+                    From   : in Security.JWT.Token;
+                    Issuer : in String) return Boolean;
+
 private
 
    use Ada.Strings.Unbounded;
@@ -246,6 +290,9 @@ private
 
       --  The timeout of the HTTP client used to retrieve the documents.
       Timeout : Duration := DEFAULT_TIMEOUT;
+
+      --  Whether the JWT signature verification is enabled.
+      Verify_Signature : Boolean := True;
    end record;
 
    --  Parse a JWKS document (object tree) into a key set.

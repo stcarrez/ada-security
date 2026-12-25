@@ -8,6 +8,8 @@ with Ada.Strings.Unbounded;
 with Ada.Calendar;
 with Ada.Finalization;
 
+with Security.JWKS;
+
 --  = Authentication =
 --  The `Security.Auth` package implements an authentication framework that is
 --  suitable for OAuth 2.0 and OpenID Connect.  It allows an application
@@ -99,7 +101,7 @@ with Ada.Finalization;
 --  the association, parameters and the authentication result.  The <b>Get_Status</b> function
 --  must be used to check that the authentication succeeded.
 --
---    Mgr.Verify (Assoc.all, Params, Credential);
+--    Mgr.Verify (Assoc.all, Params, Keys, Credential);
 --    if Security.Auth.Get_Status (Credential) = Security.Auth.AUTHENTICATED then ...  -- Success.
 --
 --  == Principal creation ==
@@ -247,10 +249,15 @@ package Security.Auth is
                                     OP    : in End_Point;
                                     Assoc : in Association) return String;
 
-   --  Verify the authentication result
+   --  Verify the authentication result.  The <b>Keys</b> key manager is used by the
+   --  OpenID Connect providers to verify the `id_token` signature (when the
+   --  verification is enabled in the key manager, see
+   --  `Security.JWKS.Set_Verify_Signature`).  It is never created by this package:
+   --  it is passed by the caller.
    procedure Verify (Realm   : in out Manager;
                      Assoc   : in Association;
                      Request : in Parameters'Class;
+                     Keys    : in out Security.JWKS.Key_Manager;
                      Result  : out Authentication);
 
    --  Default factory used by `Initialize`.  It supports the OAuth 2.0 and OpenID Connect

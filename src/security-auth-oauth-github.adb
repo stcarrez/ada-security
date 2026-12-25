@@ -22,8 +22,9 @@ package body Security.Auth.OAuth.Github is
                                   Assoc   : in Association;
                                   Request : in Parameters'Class;
                                   Token   : in Security.OAuth.Clients.Access_Token_Access;
+                                  Keys    : in out Security.JWKS.Key_Manager;
                                   Result  : in out Authentication) is
-      pragma Unreferenced (Assoc, Request);
+      pragma Unreferenced (Assoc, Request, Keys);
 
       URI      : constant String := "https://api.github.com/user";
       Http     : Util.Http.Clients.Client;

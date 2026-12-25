@@ -7,14 +7,24 @@
 with Ada.Characters.Handling;
 with Ada.Directories;
 with Ada.Exceptions;
+with Ada.Streams;
 with Ada.Strings.Fixed;
 
 with Util.Dates;
+with Util.Encoders;
+with Util.Encoders.ECDSA;
+with Util.Encoders.Ed25519;
+with Util.Encoders.RSA;
 with Util.Files;
 with Util.Http.Clients;
 with Util.Log.Loggers;
 with Util.Serialize.IO;
 with Util.Serialize.IO.JSON;
+
+with Security.JWT.EdDSA;
+with Security.JWT.ES256;
+with Security.JWT.RS256;
+with Security.JWKS.Discovery;
 package body Security.JWKS is
 
    Log : constant Util.Log.Loggers.Logger := Util.Log.Loggers.Create ("Security.JWKS");
@@ -225,6 +235,150 @@ package body Security.JWKS is
    begin
       return Keys.Timeout;
    end Get_Timeout;
+
+   --  ------------------------------
+   --  Enable or disable the JWT signature verification.
+   --  ------------------------------
+   procedure Set_Verify_Signature (Keys    : in out Key_Manager;
+                                   Enabled : in Boolean) is
+   begin
+      Keys.Verify_Signature := Enabled;
+   end Set_Verify_Signature;
+
+   --  ------------------------------
+   --  Returns True when the JWT signature verification is enabled.
+   --  ------------------------------
+   function Get_Verify_Signature (Keys : in Key_Manager) return Boolean is
+   begin
+      return Keys.Verify_Signature;
+   end Get_Verify_Signature;
+
+   --  ------------------------------
+   --  Decode a base64url JWK member into a byte array.
+   --  ------------------------------
+   function B64URL_Decode (S : in String) return Ada.Streams.Stream_Element_Array is
+      Dec : constant Util.Encoders.Decoder := Util.Encoders.Create (Util.Encoders.BASE_64_URL);
+   begin
+      return Dec.Decode_Binary (S);
+   end B64URL_Decode;
+
+   --  ------------------------------
+   --  Verify the signature of the JWT token with the keys of the key set.
+   --  ------------------------------
+   function Verify (From : in Security.JWT.Token;
+                    Keys : in Key_Set) return Boolean is
+      use type Ada.Streams.Stream_Element_Offset;
+
+      Alg : constant String := Security.JWT.Get_Header (From, "alg");
+      Kid : constant String := Security.JWT.Get_Header (From, "kid");
+      Pos : constant Natural := Find_Key (Keys, Kid, Alg);
+   begin
+      if Pos = 0 then
+         return False;
+      end if;
+      declare
+         K : constant Key := Get_Key (Keys, Pos);
+      begin
+         if Alg = "RS256" and then Get_Key_Type (K) = "RSA" then
+            declare
+               Pub : constant Util.Encoders.RSA.Public_Key
+                 := Util.Encoders.RSA.Load_Public_Key (B64URL_Decode (Get_Modulus (K)),
+                                                        B64URL_Decode (Get_Exponent (K)));
+            begin
+               return Security.JWT.RS256.Verify (From, Pub);
+            end;
+         elsif Alg = "ES256" and then Get_Key_Type (K) = "EC"
+           and then Get_Curve (K) = "P-256"
+         then
+            declare
+               X     : constant Ada.Streams.Stream_Element_Array := B64URL_Decode (Get_X (K));
+               Y     : constant Ada.Streams.Stream_Element_Array := B64URL_Decode (Get_Y (K));
+               Point : Ada.Streams.Stream_Element_Array (1 .. 1 + X'Length + Y'Length);
+               Pub   : Util.Encoders.ECDSA.Public_Key;
+            begin
+               Point (1) := 16#04#;
+               Point (2 .. 1 + X'Length) := X;
+               Point (2 + X'Length .. Point'Last) := Y;
+               Pub := Util.Encoders.ECDSA.Load_Public_Key (Point);
+               return Security.JWT.ES256.Verify (From, Pub);
+            end;
+         elsif Alg = "EdDSA" and then Get_Key_Type (K) = "OKP"
+           and then Get_Curve (K) = "Ed25519"
+         then
+            declare
+               Pub : constant Util.Encoders.Ed25519.Public_Key
+                 := Util.Encoders.Ed25519.Load_Public_Key (B64URL_Decode (Get_X (K)));
+            begin
+               return Security.JWT.EdDSA.Verify (From, Pub);
+            end;
+         else
+            return False;
+         end if;
+      end;
+   exception
+      when Util.Encoders.Encoding_Error =>
+         return False;
+   end Verify;
+
+   --  ------------------------------
+   --  Retrieve the issuer keys with the key manager and verify the id_token.
+   --  ------------------------------
+   function Verify (Keys   : in out Key_Manager;
+                    From   : in Security.JWT.Token;
+                    Issuer : in String) return Boolean is
+      Alg : constant String := Security.JWT.Get_Header (From, "alg");
+   begin
+      if Alg /= "RS256" and then Alg /= "ES256" and then Alg /= "EdDSA" then
+         Log.Warn ("Unsupported id_token algorithm {0}", Alg);
+         return False;
+      end if;
+      declare
+         Issuer_URI : constant String :=
+           (if Ada.Strings.Fixed.Index (Issuer, "://") > 0 then Issuer
+            else "https://" & Issuer);
+         JWKS_URI   : String (1 .. 512);
+         Len        : Natural;
+         Set        : Key_Set;
+         Pos        : Natural;
+      begin
+         declare
+            Config : constant Util.Beans.Objects.Object
+              := Security.JWKS.Discovery.Get_OpenID_Configuration (Keys, Issuer_URI);
+         begin
+            declare
+               URI : constant String := Security.JWKS.Discovery.Get_JWKS_URI (Config);
+            begin
+               if URI'Length = 0 or else URI'Length > JWKS_URI'Length then
+                  return False;
+               end if;
+               JWKS_URI (1 .. URI'Length) := URI;
+               Len := URI'Length;
+            end;
+         end;
+         Set := Get_Key_Set (Keys, JWKS_URI (1 .. Len));
+         Pos := Find_Key (Set, Security.JWT.Get_Header (From, "kid"), Alg);
+         if Pos = 0 then
+            --  Unknown kid: allow one rate-limited refresh (key rotation).
+            declare
+               Allowed : Boolean;
+            begin
+               Keys.Cache.Check_Refresh (JWKS_URI (1 .. Len), Allowed);
+               if Allowed then
+                  Set := Get_Key_Set (Keys, JWKS_URI (1 .. Len));
+                  Pos := Find_Key (Set, Security.JWT.Get_Header (From, "kid"), Alg);
+               end if;
+            end;
+         end if;
+         if Pos = 0 then
+            return False;
+         end if;
+         return Verify (From, Set);
+      end;
+   exception
+      when Retrieve_Error =>
+         Log.Warn ("Cannot retrieve the issuer keys of {0}", Issuer);
+         return False;
+   end Verify;
 
    --  ------------------------------
    --  Retrieve the JSON document from the URI with the HTTP client configured

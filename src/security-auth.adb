@@ -251,10 +251,11 @@ package body Security.Auth is
    procedure Verify (Realm   : in out Manager;
                      Assoc   : in Association;
                      Request : in Parameters'Class;
+                     Keys    : in out Security.JWKS.Key_Manager;
                      Result  : out Authentication) is
    begin
       if Realm.Delegate /= null then
-         Realm.Delegate.Verify (Assoc, Request, Result);
+         Realm.Delegate.Verify (Assoc, Request, Keys, Result);
       else
          Set_Result (Result, SETUP_NEEDED, "Setup is needed");
       end if;

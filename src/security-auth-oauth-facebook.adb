@@ -112,8 +112,9 @@ package body Security.Auth.OAuth.Facebook is
                                   Assoc   : in Association;
                                   Request : in Parameters'Class;
                                   Token   : in Security.OAuth.Clients.Access_Token_Access;
+                                  Keys    : in out Security.JWKS.Key_Manager;
                                   Result  : in out Authentication) is
-      pragma Unreferenced (Assoc, Request);
+      pragma Unreferenced (Assoc, Request, Keys);
       use type Ada.Calendar.Time;
 
       T    : constant String := Token.Get_Name;

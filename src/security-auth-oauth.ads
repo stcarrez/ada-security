@@ -5,6 +5,8 @@
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 
+with Security.JWT;
+with Security.JWKS;
 with Security.OAuth.Clients;
 private package Security.Auth.OAuth is
 
@@ -44,11 +46,15 @@ private package Security.Auth.OAuth is
                                     OP    : in End_Point;
                                     Assoc : in Association) return String;
 
-   --  Verify the authentication result
+   --  Verify the authentication result.  The <b>Keys</b> key manager is passed
+   --  by the caller and used to verify the `id_token` signature of the OpenID
+   --  Connect providers when the verification is enabled (see
+   --  `Security.JWKS.Set_Verify_Signature`).
    overriding
    procedure Verify (Realm   : in out Manager;
                      Assoc   : in Association;
                      Request : in Parameters'Class;
+                     Keys    : in out Security.JWKS.Key_Manager;
                      Result  : out Authentication);
 
    --  Verify the OAuth access token and retrieve information about the user.
@@ -56,6 +62,7 @@ private package Security.Auth.OAuth is
                                   Assoc   : in Association;
                                   Request : in Parameters'Class;
                                   Token   : in Security.OAuth.Clients.Access_Token_Access;
+                                  Keys    : in out Security.JWKS.Key_Manager;
                                   Result  : in out Authentication) is abstract;
 
 private
@@ -67,5 +74,18 @@ private
       Issuer    : Unbounded_String;
       App       : Security.OAuth.Clients.Application;
    end record;
+
+   --  Verify the `id_token` of an OpenID Connect provider: check the algorithm
+   --  allow-list (always), verify the signature with the key manager when the
+   --  verification is enabled, and validate the expiration dates, the issuer,
+   --  the audience and the nonce claims.
+   --  Returns True and the decoded token when the `id_token` is valid; otherwise
+   --  sets the authentication result and returns False.
+   function Verify_ID_Token (Realm    : in Manager;
+                            Keys     : in out Security.JWKS.Key_Manager;
+                            ID_Token : in String;
+                            Assoc    : in Association;
+                            Info     : out Security.JWT.Token;
+                            Result   : in out Authentication) return Boolean;
 
 end Security.Auth.OAuth;
