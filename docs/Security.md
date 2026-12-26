@@ -50,15 +50,15 @@ The framework allows an application to plug its own security policy, its own pol
 its own principal and authentication mechanism.
 
 ## Permission
-The <b>Security.Permissions</b> package defines the different permissions that can be
+The **Security.Permissions** package defines the different permissions that can be
 checked by the access control manager.  An application should declare each permission
-by instantiating the <tt>Definition</tt> package:
+by instantiating the `Definition` package:
 
 ```Ada
 package Perm_Create_Workspace is new Security.Permissions.Definition ("create-workspace");
 ```
 
-This declares a permission that can be represented by "<tt>create-workspace</tt>" in
+This declares a permission that can be represented by "`create-workspace`" in
 configuration files.  In Ada, the permission is used as follows:
 
 ```Ada
@@ -93,7 +93,7 @@ This security context is used as follows:
   * The security context is populated with information to identify the current user,
   his roles, permissions and other information that could be used by security controllers.
   * To verify a permission, the current security context is retrieved and the
-  <b>Has_Permission</b> operation is called.  This operation will use the security manager
+  **Has_Permission** operation is called.  This operation will use the security manager
   to find the security controller associated with the permission to verify.
   * The security controller will be called with the security context to check the permission.
   The whole job of checking the permission is done by the security controller or its
@@ -113,7 +113,7 @@ defines the rules that govern the security and the principal identifies the curr
 Context.Set_Context (Policy_Manager, P);
 ```
 
-A permission is checked by using the <tt>Has_Permission</tt> operation:
+A permission is checked by using the `Has_Permission` operation:
 
 ```Ada
 if Security.Contexts.Has_Permission (Perm_Create_Workspace.Permission) then

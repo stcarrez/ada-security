@@ -1,5 +1,5 @@
 # OAuth
-The <b>Security.OAuth</b> package defines and implements the OAuth 2.0 authorization
+The **Security.OAuth** package defines and implements the OAuth 2.0 authorization
 framework as defined by the IETF working group in [RFC 6749](https://tools.ietf.org/html/rfc6749):
 The OAuth 2.0 Authorization Framework.
 
@@ -53,26 +53,26 @@ permissions can also be passed.
 ```
 
 ## OAuth Server
-OAuth server side is provided by the <tt>Security.OAuth.Servers</tt> package.
+OAuth server side is provided by the `Security.OAuth.Servers` package.
 This package allows to implement the authorization framework described in [RFC 6749](https://tools.ietf.org/html/rfc6749)
 "The OAuth 2.0 Authorization Framework".
 
-The authorization method produces a <tt>Grant_Type</tt> object that contains the result
+The authorization method produces a `Grant_Type` object that contains the result
 of the grant (successful or denied).  It is the responsibility of the caller to format
 the result in JSON/XML and return it to the client.
 
 Three important operations are defined for the OAuth 2.0 framework.  They will be used
 in the following order:
 
-<tt>Authorize</tt> is used to obtain an authorization request.  This operation is
+`Authorize` is used to obtain an authorization request.  This operation is
 optional in the OAuth 2.0 framework since some authorization method directly return
 the access token.  This operation is used by the "Authorization Code Grant" and the
 "Implicit Grant".
 
-<tt>Token</tt> is used to get the access token and optional refresh token.  Each time it
+`Token` is used to get the access token and optional refresh token.  Each time it
 is called, a new token is generated.
 
-<tt>Authenticate</tt> is used for the API request to verify the access token
+`Authenticate` is used for the API request to verify the access token
 and authenticate the API call.  This operation can be called several times with the same
 token until the token is revoked or it has expired.
 
@@ -81,14 +81,14 @@ Several grant types are supported.
 ### Application Manager
 The application manager maintains the repository of applications which are known by
 the server and which can request authorization.  Each application is identified by
-a client identifier (represented by the <tt>client_id</tt> request parameter).
+a client identifier (represented by the `client_id` request parameter).
 The application defines the authorization methods which are allowed as well as
 the parameters to control and drive the authorization.  This includes the redirection
 URI, the application secret, the expiration delay for the access token.
 
 The application manager is implemented by the application server and it must
-implement the <tt>Application_Manager</tt> interface with the <tt>Find_Application</tt>
-method.  The <tt>Find_Application</tt> is one of the first call made during the
+implement the `Application_Manager` interface with the `Find_Application`
+method.  The `Find_Application` is one of the first call made during the
 authenticate and token generation phases.
 
 ### Resource Owner Password Credentials Grant
@@ -108,7 +108,7 @@ Grant : Security.OAuth.Servers.Grant_Type;
 
 ### Accessing Protected Resources
 When accessing a protected resource, the API implementation will use the
-<tt>Authenticate</tt> operation to verify the access token and get a security principal.
+`Authenticate` operation to verify the access token and get a security principal.
 The security principal will identify the resource owner as well as the application
 that is doing the call.
 

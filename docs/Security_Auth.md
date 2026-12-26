@@ -39,7 +39,7 @@ The Authentication manager must be declared and configured.
 Mgr   : Security.Auth.Manager;
 ```
 
-For the configuration, the <b>Initialize</b> procedure is called to configure
+For the configuration, the **Initialize** procedure is called to configure
 the Auth realm and set the authentication return callback URL.  The return callback
 must be a valid URL that is based on the realm.  Example:
 
@@ -58,7 +58,7 @@ See https://developers.google.com/accounts/docs/OAuth2Login
 ## Discovery: creating the authentication URL
 The first step is to create an authentication URL to which the user must be redirected.
 In this step, we have to create an authentication manager, discover the provider,
-do the association and get an <b>End_Point</b>.  The provider is specified as an
+do the association and get an **End_Point**.  The provider is specified as an
 URL or as an alias that identifies the provider, below is an example for GitHub:
 
 ```Ada
@@ -69,11 +69,11 @@ Assoc    : constant Security.Auth.Association_Access := new Security.Auth.Associ
 
 The following steps are performed:
 
-  * The <b>Discover</b> procedure is called to identify the provider.  An
-  <b>End_Point</b> is returned in <tt>OP</tt>.  The discovery step does nothing for
+  * The **Discover** procedure is called to identify the provider.  An
+  **End_Point** is returned in `OP`.  The discovery step does nothing for
   providers based on OAuth 2.0.
-  * The <b>Associate</b> procedure is called to make the association with the <b>End_Point</b>.
-  The <b>Association</b> record holds the state and nonce used to build the
+  * The **Associate** procedure is called to make the association with the **End_Point**.
+  The **Association** record holds the state and nonce used to build the
   authentication URL.
 
 ```Ada
@@ -100,8 +100,8 @@ Credential : Security.Auth.Authentication;
 Params     : Auth_Params;
 ```
 
-The auth manager must be initialized and the <b>Verify</b> procedure is called with
-the association, parameters and the authentication result.  The <b>Get_Status</b> function
+The auth manager must be initialized and the **Verify** procedure is called with
+the association, parameters and the authentication result.  The **Get_Status** function
 must be used to check that the authentication succeeded.
 
 ```Ada

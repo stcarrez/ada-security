@@ -1,5 +1,5 @@
 ## Security Controller
-The <b>Security.Controllers</b> package defines the security controller used to
+The **Security.Controllers** package defines the security controller used to
 verify that a given permission is granted.  A security controller uses the security
 context and other controller specific and internal data to verify that the permission
 is granted.
