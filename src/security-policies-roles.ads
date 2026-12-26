@@ -64,7 +64,7 @@ package Security.Policies.Roles is
 
    NAME : constant String := "Role-Policy";
 
-   --  Each role is represented by a <b>Role_Type</b> number to provide a fast
+   --  Each role is represented by a **Role_Type** number to provide a fast
    --  and efficient role check.
    type Role_Type is new Natural range 0 .. 63;
    for Role_Type'Size use 8;
@@ -73,7 +73,7 @@ package Security.Policies.Roles is
 
    type Role_Name_Array is array (Positive range <>) of Ada.Strings.Unbounded.String_Access;
 
-   --  The <b>Role_Map</b> represents a set of roles which are assigned to a user.
+   --  The **Role_Map** represents a set of roles which are assigned to a user.
    --  Each role is represented by a boolean in the map.  The implementation is limited
    --  to 64 roles (the number of different permissions can be higher).
    type Role_Map is array (Role_Type'Range) of Boolean;
@@ -88,17 +88,17 @@ package Security.Policies.Roles is
    --  ------------------------------
    --  Role principal context
    --  ------------------------------
-   --  The <tt>Role_Principal_Context</tt> interface must be implemented by the user
-   --  <tt>Principal</tt> to be able to use the role based policy.   The role based policy
-   --  controller will first check that the <tt>Principal</tt> implements that interface.
-   --  It uses the <tt>Get_Roles</tt> function to get the current roles assigned to the user.
+   --  The `Role_Principal_Context` interface must be implemented by the user
+   --  `Principal` to be able to use the role based policy.   The role based policy
+   --  controller will first check that the `Principal` implements that interface.
+   --  It uses the `Get_Roles` function to get the current roles assigned to the user.
    type Role_Principal_Context is limited interface;
    function Get_Roles (User : in Role_Principal_Context) return Role_Map is abstract;
 
    --  ------------------------------
    --  Policy context
    --  ------------------------------
-   --  The <b>Role_Policy_Context</b> gives security context information that the role
+   --  The **Role_Policy_Context** gives security context information that the role
    --  based policy can use to verify the permission.
    type Role_Policy_Context is new Policy_Context with record
       Roles : Role_Map;
@@ -127,8 +127,8 @@ package Security.Policies.Roles is
    overriding
    function Get_Name (From : in Role_Policy) return String;
 
-   --  Find the role type associated with the role name identified by <b>Name</b>.
-   --  Raises <b>Invalid_Name</b> if there is no role type.
+   --  Find the role type associated with the role name identified by **Name**.
+   --  Raises **Invalid_Name** if there is no role type.
    function Find_Role (Manager : in Role_Policy;
                        Name    : in String) return Role_Type;
 
@@ -154,14 +154,14 @@ package Security.Policies.Roles is
                             Name      : in String;
                             Result    : out Role_Type);
 
-   --  Set the roles specified in the <tt>Roles</tt> parameter.  Each role is represented by
+   --  Set the roles specified in the `Roles` parameter.  Each role is represented by
    --  its name and multiple roles are separated by ','.
    --  Raises Invalid_Name if a role was not found.
    procedure Set_Roles (Manager : in Role_Policy;
                         Roles   : in String;
                         Into    : out Role_Map);
 
-   --  Setup the XML parser to read the <b>role-permission</b> description.
+   --  Setup the XML parser to read the **role-permission** description.
    overriding
    procedure Prepare_Config (Policy : in out Role_Policy;
                              Mapper : in out Util.Serialize.Mappers.Processing);

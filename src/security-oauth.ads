@@ -1,13 +1,13 @@
 -----------------------------------------------------------------------
 --  security-oauth -- OAuth Security
---  Copyright (C) 2012, 2016, 2017, 2018, 2019, 2020 Stephane Carrez
+--  Copyright (C) 2012, 2016, 2017, 2018, 2019, 2020, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 with Ada.Strings.Unbounded;
 
 --  = OAuth =
---  The <b>Security.OAuth</b> package defines and implements the OAuth 2.0 authorization
+--  The **Security.OAuth** package defines and implements the OAuth 2.0 authorization
 --  framework as defined by the IETF working group in RFC 6749:
 --  The OAuth 2.0 Authorization Framework.
 --
@@ -55,7 +55,7 @@ package Security.OAuth is
    --  ------------------------------
    --  Application
    --  ------------------------------
-   --  The <b>Application</b> holds the necessary information to let a user
+   --  The **Application** holds the necessary information to let a user
    --  grant access to its protected resources on the resource server.  It contains
    --  information that allows the OAuth authorization server to identify the
    --  application (client id and secret key).

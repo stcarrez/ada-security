@@ -42,7 +42,9 @@ package body Security.Auth.OAuth.Yahoo is
       begin
          --  Verify the id_token signature (when enabled in the key manager) and
          --  the expiration, issuer, audience and nonce claims.
-         if not Verify_ID_Token (Security.Auth.OAuth.Manager (Realm), Keys, T.Get_Id_Token, Assoc, Info, Result) then
+         if not Verify_ID_Token (Security.Auth.OAuth.Manager (Realm), Keys,
+                                 T.Get_Id_Token, Assoc, Info, Result)
+         then
             return;
          end if;
          Result.Identity := Realm.Issuer;

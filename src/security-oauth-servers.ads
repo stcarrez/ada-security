@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  security-oauth-servers -- OAuth Server Authentication Support
---  Copyright (C) 2016, 2017, 2018 Stephane Carrez
+--  Copyright (C) 2016, 2017, 2018, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -16,26 +16,26 @@ with Security.Auth;
 with Security.Permissions;
 
 --  == OAuth Server ==
---  OAuth server side is provided by the <tt>Security.OAuth.Servers</tt> package.
+--  OAuth server side is provided by the `Security.OAuth.Servers` package.
 --  This package allows to implement the authorization framework described in RFC 6749
 --  "The OAuth 2.0 Authorization Framework".
 --
---  The authorization method produces a <tt>Grant_Type</tt> object that contains the result
+--  The authorization method produces a `Grant_Type` object that contains the result
 --  of the grant (successful or denied).  It is the responsibility of the caller to format
 --  the result in JSON/XML and return it to the client.
 --
 --  Three important operations are defined for the OAuth 2.0 framework.  They will be used
 --  in the following order:
 --
---  <tt>Authorize</tt> is used to obtain an authorization request.  This operation is
+--  `Authorize` is used to obtain an authorization request.  This operation is
 --  optional in the OAuth 2.0 framework since some authorization method directly return
 --  the access token.  This operation is used by the "Authorization Code Grant" and the
 --  "Implicit Grant".
 --
---  <tt>Token</tt> is used to get the access token and optional refresh token.  Each time it
+--  `Token` is used to get the access token and optional refresh token.  Each time it
 --  is called, a new token is generated.
 --
---  <tt>Authenticate</tt> is used for the API request to verify the access token
+--  `Authenticate` is used for the API request to verify the access token
 --  and authenticate the API call.  This operation can be called several times with the same
 --  token until the token is revoked or it has expired.
 --
@@ -44,14 +44,14 @@ with Security.Permissions;
 --  === Application Manager ===
 --  The application manager maintains the repository of applications which are known by
 --  the server and which can request authorization.  Each application is identified by
---  a client identifier (represented by the <tt>client_id</tt> request parameter).
+--  a client identifier (represented by the `client_id` request parameter).
 --  The application defines the authorization methods which are allowed as well as
 --  the parameters to control and drive the authorization.  This includes the redirection
 --  URI, the application secret, the expiration delay for the access token.
 --
 --  The application manager is implemented by the application server and it must
---  implement the <tt>Application_Manager</tt> interface with the <tt>Find_Application</tt>
---  method.  The <tt>Find_Application</tt> is one of the first call made during the
+--  implement the `Application_Manager` interface with the `Find_Application`
+--  method.  The `Find_Application` is one of the first call made during the
 --  authenticate and token generation phases.
 --
 --  === Resource Owner Password Credentials Grant ===
@@ -69,7 +69,7 @@ with Security.Permissions;
 --
 --  === Accessing Protected Resources ===
 --  When accessing a protected resource, the API implementation will use the
---  <tt>Authenticate</tt> operation to verify the access token and get a security principal.
+--  `Authenticate` operation to verify the access token and get a security principal.
 --  The security principal will identify the resource owner as well as the application
 --  that is doing the call.
 --
@@ -113,7 +113,7 @@ package Security.OAuth.Servers is
                        Implicit_Grant, Password_Grant, Credential_Grant,
                        Extension_Grant);
 
-   --  The <tt>Grant_Type</tt> holds the results of the authorization.
+   --  The `Grant_Type` holds the results of the authorization.
    --  When the grant is refused, the type holds information about the refusal.
    type Grant_Type is record
       --  The request grant type.
@@ -142,7 +142,7 @@ package Security.OAuth.Servers is
    type Application_Manager_Access is access all Application_Manager'Class;
 
    --  Find the application that correspond to the given client id.
-   --  The <tt>Invalid_Application</tt> exception should be raised if there is no such application.
+   --  The `Invalid_Application` exception should be raised if there is no such application.
    function Find_Application (Realm     : in Application_Manager;
                               Client_Id : in String) return Application'Class is abstract;
 
@@ -152,11 +152,11 @@ package Security.OAuth.Servers is
    --  Authenticate the token and find the associated authentication principal.
    --  The access token has been verified and the token represents the identifier
    --  of the Tuple (client_id, user, session) that describes the authentication.
-   --  The <tt>Authenticate</tt> procedure should look in its database (internal
+   --  The `Authenticate` procedure should look in its database (internal
    --  or external) to find the authentication principal that was granted for
    --  the token Tuple.  When the token was not found (because it was revoked),
    --  the procedure should return a null principal.  If the authentication
-   --  principal can be cached, the <tt>Cacheable</tt> value should be set.
+   --  principal can be cached, the `Cacheable` value should be set.
    --  In that case, the access token and authentication  principal are inserted
    --  in a cache.
    procedure Authenticate (Realm     : in out Realm_Manager;
@@ -165,7 +165,7 @@ package Security.OAuth.Servers is
                            Cacheable : out Boolean) is abstract;
 
    --  Create an auth token string that identifies the given principal.  The returned
-   --  token will be used by <tt>Authenticate</tt> to retrieve back the principal.  The
+   --  token will be used by `Authenticate` to retrieve back the principal.  The
    --  returned token does not need to be signed.  It will be inserted in the public part
    --  of the returned access token.
    function Authorize (Realm : in Realm_Manager;
@@ -203,16 +203,16 @@ package Security.OAuth.Servers is
 
    --  Authorize the access to the protected resource by the application and for the
    --  given principal.  The resource owner has been verified and is represented by the
-   --  <tt>Auth</tt> principal.  Extract from the request parameters represented by
-   --  <tt>Params</tt> the application client id, the scope and the expected response type.
+   --  `Auth` principal.  Extract from the request parameters represented by
+   --  `Params` the application client id, the scope and the expected response type.
    --  Handle the "Authorization Code Grant" and "Implicit Grant" defined in RFC 6749.
    procedure Authorize (Realm   : in out Auth_Manager;
                         Params  : in Security.Auth.Parameters'Class;
                         Auth    : in Principal_Access;
                         Grant   : out Grant_Type);
 
-   --  The <tt>Token</tt> procedure is the main entry point to get the access token and
-   --  refresh token.  The request parameters are accessed through the <tt>Params</tt> interface.
+   --  The `Token` procedure is the main entry point to get the access token and
+   --  refresh token.  The request parameters are accessed through the `Params` interface.
    --  The operation looks at the "grant_type" parameter to identify the access method.
    --  It also looks at the "client_id" to find the application for which the access token
    --  is created.  Upon successful authentication, the operation returns a grant.
@@ -221,7 +221,7 @@ package Security.OAuth.Servers is
                     Grant   : out Grant_Type);
 
    --  Make the access token from the authorization code that was created by the
-   --  <tt>Authorize</tt> operation.  Verify the client application, the redirect uri, the
+   --  `Authorize` operation.  Verify the client application, the redirect uri, the
    --  client secret and the validity of the authorization code.  Extract from the
    --  authorization code the auth principal that was used for the grant and make the
    --  access token.
@@ -244,7 +244,7 @@ package Security.OAuth.Servers is
 
    --  Make the access token from the resource owner password credentials.  The username,
    --  password and scope are extracted from the request and they are verified through the
-   --  <tt>Verify</tt> procedure to obtain an associated principal.  When successful, the
+   --  `Verify` procedure to obtain an associated principal.  When successful, the
    --  principal describes the authorization and it is used to forge the access token.
    --  This operation implements the RFC 6749: 4.3.  Resource Owner Password Credentials Grant.
    procedure Token_From_Password (Realm   : in out Auth_Manager;
@@ -270,10 +270,10 @@ package Security.OAuth.Servers is
    --  The access token is first searched in the cache.  If it was found, it means the access
    --  token was already verified in the past, it is granted and associated with a principal.
    --  Otherwise, we have to verify the token signature first, then the expiration date and
-   --  we extract from the token public part the auth identification.  The <tt>Authenticate</tt>
+   --  we extract from the token public part the auth identification.  The `Authenticate`
    --  operation is then called to obtain the principal from the auth identification.
    --  When access token is invalid or authentification cannot be verified, a null principal
-   --  is returned.  The <tt>Grant</tt> data will hold the result of the grant with the reason
+   --  is returned.  The `Grant` data will hold the result of the grant with the reason
    --  of failures (if any).
    procedure Authenticate (Realm : in out Auth_Manager;
                            Token : in String;
@@ -344,8 +344,8 @@ private
       Expire_Code : Duration := 300.0;
    end record;
 
-   --  The <tt>Token_Validity</tt> record provides information about a token to find out
-   --  the different components it is made of and verify its validity.  The <tt>Validate</tt>
+   --  The `Token_Validity` record provides information about a token to find out
+   --  the different components it is made of and verify its validity.  The `Validate`
    --  procedure is in charge of checking the components and verifying the HMAC signature.
    --  The token has the following format:
    --  <expiration>.<client_id>.<auth-ident>.hmac(<public>.<private-key>)

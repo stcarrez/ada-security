@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  security-auth-oauth-googleplus -- Google+ OAuth based authentication
---  Copyright (C) 2013 Stephane Carrez
+--  Copyright (C) 2013, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -17,7 +17,7 @@ package Security.Auth.OAuth.Googleplus is
    --  ------------------------------
    --  OAuth Manager
    --  ------------------------------
-   --  The <b>Manager</b> provides the core operations for the OAuth authorization process.
+   --  The **Manager** provides the core operations for the OAuth authorization process.
    type Manager is new Security.Auth.OAuth.Manager with private;
 
    --  Verify the OAuth access token and retrieve information about the user.

@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  security-oauth-file_registry -- File Based Application and Realm
---  Copyright (C) 2017, 2018 Stephane Carrez
+--  Copyright (C) 2017, 2018, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -33,7 +33,7 @@ package Security.OAuth.File_Registry is
    type File_Application_Manager is new Servers.Application_Manager with private;
 
    --  Find the application that correspond to the given client id.
-   --  The <tt>Invalid_Application</tt> exception should be raised if there is no such application.
+   --  The `Invalid_Application` exception should be raised if there is no such application.
    overriding
    function Find_Application (Realm     : in File_Application_Manager;
                               Client_Id : in String) return Servers.Application'Class;
@@ -62,11 +62,11 @@ package Security.OAuth.File_Registry is
    --  Authenticate the token and find the associated authentication principal.
    --  The access token has been verified and the token represents the identifier
    --  of the Tuple (client_id, user, session) that describes the authentication.
-   --  The <tt>Authenticate</tt> procedure should look in its database (internal
+   --  The `Authenticate` procedure should look in its database (internal
    --  or external) to find the authentication principal that was granted for
    --  the token Tuple.  When the token was not found (because it was revoked),
    --  the procedure should return a null principal.  If the authentication
-   --  principal can be cached, the <tt>Cacheable</tt> value should be set.
+   --  principal can be cached, the `Cacheable` value should be set.
    --  In that case, the access token and authentication  principal are inserted
    --  in a cache.
    overriding
@@ -76,7 +76,7 @@ package Security.OAuth.File_Registry is
                            Cacheable : out Boolean);
 
    --  Create an auth token string that identifies the given principal.  The returned
-   --  token will be used by <tt>Authenticate</tt> to retrieve back the principal.  The
+   --  token will be used by `Authenticate` to retrieve back the principal.  The
    --  returned token does not need to be signed.  It will be inserted in the public part
    --  of the returned access token.
    overriding

@@ -13,7 +13,7 @@ private package Security.Auth.OAuth is
    --  ------------------------------
    --  OAuth Manager
    --  ------------------------------
-   --  The <b>Manager</b> provides the core operations for the OAuth authorization process.
+   --  The **Manager** provides the core operations for the OAuth authorization process.
    type Manager is abstract new Security.Auth.Manager with private;
 
    --  Initialize the authentication realm.
@@ -23,7 +23,7 @@ private package Security.Auth.OAuth is
                          Provider  : in String);
 
    --  Discover the authentication provider that must be used to authenticate the user.
-   --  The <b>Name</b> can be an URL or an alias that identifies the provider.
+   --  The **Name** can be an URL or an alias that identifies the provider.
    --  A cached provider can be returned.  For OAuth 2.0 providers, the discovery step
    --  records the provider URL in the end point.
    overriding
@@ -46,7 +46,7 @@ private package Security.Auth.OAuth is
                                     OP    : in End_Point;
                                     Assoc : in Association) return String;
 
-   --  Verify the authentication result.  The <b>Keys</b> key manager is passed
+   --  Verify the authentication result.  The **Keys** key manager is passed
    --  by the caller and used to verify the `id_token` signature of the OpenID
    --  Connect providers when the verification is enabled (see
    --  `Security.JWKS.Set_Verify_Signature`).

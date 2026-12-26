@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  security-policies-urls -- URL security policy
---  Copyright (C) 2010, 2011, 2012, 2017, 2018, 2019, 2022 Stephane Carrez
+--  Copyright (C) 2010, 2011, 2012, 2017, 2018, 2019, 2022, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -103,7 +103,7 @@ package Security.Policies.URLs is
                             Context    : in Contexts.Security_Context'Class;
                             Permission : in URL_Permission'Class) return Boolean;
 
-   --  Grant the permission to access to the given <b>URI</b> to users having the <b>To</b>
+   --  Grant the permission to access to the given **URI** to users having the **To**
    --  permissions.
    procedure Grant_URI_Permission (Manager : in out URL_Policy;
                                    URI     : in String;
@@ -117,7 +117,7 @@ package Security.Policies.URLs is
    overriding
    procedure Finalize (Manager : in out URL_Policy);
 
-   --  Setup the XML parser to read the <b>policy</b> description.
+   --  Setup the XML parser to read the **policy** description.
    overriding
    procedure Prepare_Config (Policy : in out URL_Policy;
                              Mapper : in out Util.Serialize.Mappers.Processing);
@@ -131,7 +131,7 @@ private
 
    use Util.Strings;
 
-   --  The <b>Access_Rule</b> represents a list of permissions to verify to grant
+   --  The **Access_Rule** represents a list of permissions to verify to grant
    --  access to the resource.  To make it simple, the user must have one of the
    --  permission from the list.  Each permission will refer to a specific permission
    --  controller.
@@ -150,7 +150,7 @@ private
    function Find_Access_Rule (Manager : in URL_Policy;
                               URI     : in String) return Access_Rule_Ref;
 
-   --  The <b>Policy</b> defines the access rules that are applied on a given
+   --  The **Policy** defines the access rules that are applied on a given
    --  URL, set of URLs or files.
    type Policy is record
       Id      : Natural;
@@ -158,7 +158,7 @@ private
       Rule    : Access_Rule_Ref;
    end record;
 
-   --  The <b>Policy_Vector</b> represents the whole permission policy.  The order of
+   --  The **Policy_Vector** represents the whole permission policy.  The order of
    --  policy in the list is important as policies can override each other.
    package Policy_Vector is new Ada.Containers.Vectors (Index_Type   => Positive,
                                                         Element_Type => Policy);

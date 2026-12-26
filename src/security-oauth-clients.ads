@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  security-oauth -- OAuth Security
---  Copyright (C) 2012, 2013, 2016, 2017, 2018, 2019, 2022, 2023 Stephane Carrez
+--  Copyright (C) 2012, 2013, 2016, 2017, 2018, 2019, 2022, 2023, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -58,7 +58,7 @@ package Security.OAuth.Clients is
    --  Access Token
    --  ------------------------------
    --  Access tokens are credentials used to access protected resources.
-   --  The access token is represented as a <b>Principal</b>.  This is an opaque
+   --  The access token is represented as a **Principal**.  This is an opaque
    --  value for an application.
    type Access_Token (Len : Natural) is new Security.Principal with private;
    type Access_Token_Access is access all Access_Token'Class;
@@ -94,7 +94,7 @@ package Security.OAuth.Clients is
    --  ------------------------------
    --  Application
    --  ------------------------------
-   --  The <b>Application</b> holds the necessary information to let a user
+   --  The **Application** holds the necessary information to let a user
    --  grant access to its protected resources on the resource server.  It contains
    --  information that allows the OAuth authorization server to identify the
    --  application (client id and secret key).
@@ -108,9 +108,9 @@ package Security.OAuth.Clients is
    --  OAuth 2.0 Section 4.1.1  Authorization Request
 
    --  Build a unique opaque value used to prevent cross-site request forgery.
-   --  The <b>Nonce</b> parameters is an optional but recommended unique value
+   --  The **Nonce** parameters is an optional but recommended unique value
    --  used only once.  The state value will be returned back by the OAuth provider.
-   --  This protects the <tt>client_id</tt> and <tt>redirect_uri</tt> parameters.
+   --  This protects the `client_id` and `redirect_uri` parameters.
    function Get_State (App   : in Application;
                        Nonce : in String) return String;
 
@@ -122,7 +122,7 @@ package Security.OAuth.Clients is
 
    --  OAuth 2.0 Section 4.1.2  Authorization Response
 
-   --  Verify that the <b>State</b> opaque value was created by the <b>Get_State</b>
+   --  Verify that the **State** opaque value was created by the **Get_State**
    --  operation with the given client and redirect URL.
    function Is_Valid_State (App   : in Application;
                             Nonce : in String;

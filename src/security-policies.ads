@@ -111,13 +111,13 @@ package Security.Policies is
    --  ------------------------------
    --  Permission Manager
    --  ------------------------------
-   --  The <b>Permission_Manager</b> verifies through some policy that a permission
+   --  The **Permission_Manager** verifies through some policy that a permission
    --  is granted to a user.
    type Policy_Manager (Max_Policies : Policy_Index) is
      new Ada.Finalization.Limited_Controlled with private;
    type Policy_Manager_Access is access all Policy_Manager'Class;
 
-   --  Get the policy with the name <b>Name</b> registered in the policy manager.
+   --  Get the policy with the name **Name** registered in the policy manager.
    --  Returns null if there is no such policy.
    function Get_Policy (Manager : in Policy_Manager;
                         Name    : in String) return Policy_Access;
@@ -134,8 +134,8 @@ package Security.Policies is
                              Name       : in String;
                              Permission : in Controller_Access);
 
-   --  Checks whether the permission defined by the <b>Permission</b> controller data is granted
-   --  by the security context passed in <b>Context</b>.
+   --  Checks whether the permission defined by the **Permission** controller data is granted
+   --  by the security context passed in **Context**.
    --  Returns true if such permission is granted.
    function Has_Permission (Manager    : in Policy_Manager;
                             Context    : in Security.Contexts.Security_Context'Class;
@@ -182,7 +182,7 @@ package Security.Policies is
    end record;
    type Policy_Config_Access is access all Policy_Config;
 
-   --  Setup the XML parser to read the <b>policy</b> description.  For example:
+   --  Setup the XML parser to read the **policy** description.  For example:
    --
    --  <policy id='1'>
    --     <permission>create-workspace</permission>
@@ -192,7 +192,7 @@ package Security.Policies is
    --  </policy>
    --
    --  This policy gives access to the URL that match one of the URL pattern if the
-   --  security context has the permission <b>create-workspace</b> or <b>admin</b>.
+   --  security context has the permission **create-workspace** or **admin**.
    generic
       Reader  : in out Util.Serialize.IO.XML.Parser;
       Manager : in Policy_Manager_Access;

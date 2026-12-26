@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  security-contexts -- Context to provide security information and verify permissions
---  Copyright (C) 2011, 2012 Stephane Carrez
+--  Copyright (C) 2011, 2012, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -21,7 +21,7 @@ with Security.Policies;
 --    * The security context is populated with information to identify the current user,
 --      his roles, permissions and other information that could be used by security controllers.
 --    * To verify a permission, the current security context is retrieved and the
---      <b>Has_Permission</b> operation is called.  This operation will use the security manager
+--      **Has_Permission** operation is called.  This operation will use the security manager
 --      to find the security controller associated with the permission to verify.
 --    * The security controller will be called with the security context to check the permission.
 --      The whole job of checking the permission is done by the security controller or its
@@ -37,7 +37,7 @@ with Security.Policies;
 --
 --    Context.Set_Context (Policy_Manager, P);
 --
---  A permission is checked by using the <tt>Has_Permission</tt> operation:
+--  A permission is checked by using the `Has_Permission` operation:
 --
 --    if Security.Contexts.Has_Permission (Perm_Create_Workspace.Permission) then
 --      -- Granted
@@ -63,30 +63,30 @@ package Security.Contexts is
                                     return Security.Policies.Policy_Manager_Access;
    pragma Inline_Always (Get_Permission_Manager);
 
-   --  Get the policy with the name <b>Name</b> registered in the policy manager.
+   --  Get the policy with the name **Name** registered in the policy manager.
    --  Returns null if there is no such policy.
    function Get_Policy (Context : in Security_Context'Class;
                         Name    : in String) return Security.Policies.Policy_Access;
 
-   --  Check if the permission identified by <b>Permission</b> is allowed according to
+   --  Check if the permission identified by **Permission** is allowed according to
    --  the current security context.
    --  Returns True if the permission is granted.
    function Has_Permission (Context    : in Security_Context;
                             Permission : in Security.Permissions.Permission_Index) return Boolean;
 
-   --  Check if the permission identified by <b>Permission</b> is allowed according to
+   --  Check if the permission identified by **Permission** is allowed according to
    --  the current security context.
    --  Returns True if the permission is granted.
    function Has_Permission (Context    : in Security_Context;
                             Permission : in String) return Boolean;
 
-   --  Check if the permission identified by <b>Permission</b> is allowed according to
+   --  Check if the permission identified by **Permission** is allowed according to
    --  the current security context.
    --  Returns True if the permission is granted.
    function Has_Permission (Context    : in Security_Context;
                             Permission : in Security.Permissions.Permission'Class) return Boolean;
 
-   --  Initializes the service context.  By creating the <b>Security_Context</b> variable,
+   --  Initializes the service context.  By creating the **Security_Context** variable,
    --  the instance will be associated with the current task attribute.  If the current task
    --  already has a security context, the new security context is installed, the old one
    --  being kept.
@@ -103,16 +103,16 @@ package Security.Contexts is
                           Manager   : in Security.Policies.Policy_Manager_Access;
                           Principal : in Security.Principal_Access);
 
-   --  Set a policy context information represented by <b>Value</b> and associated with
-   --  the <b>Policy</b>.
+   --  Set a policy context information represented by **Value** and associated with
+   --  the **Policy**.
    procedure Set_Policy_Context (Context   : in out Security_Context;
                                  Policy    : in Security.Policies.Policy_Access;
                                  Value     : in Security.Policies.Policy_Context_Access);
 
    --  Get the policy context information registered for the given security policy in the security
-   --  context <b>Context</b>.
-   --  Raises <b>Invalid_Context</b> if there is no such information.
-   --  Raises <b>Invalid_Policy</b> if the policy was not set.
+   --  context **Context**.
+   --  Raises **Invalid_Context** if there is no such information.
+   --  Raises **Invalid_Policy** if the policy was not set.
    function Get_Policy_Context (Context  : in Security_Context;
                                 Policy   : in Security.Policies.Policy_Access)
                                 return Security.Policies.Policy_Context_Access;
@@ -126,15 +126,15 @@ package Security.Contexts is
    function Current return Security_Context_Access;
    pragma Inline_Always (Current);
 
-   --  Check if the permission identified by <b>Permission</b> is allowed according to
+   --  Check if the permission identified by **Permission** is allowed according to
    --  the current security context.
    function Has_Permission (Permission : in Security.Permissions.Permission_Index) return Boolean;
 
-   --  Check if the permission identified by <b>Permission</b> is allowed according to
+   --  Check if the permission identified by **Permission** is allowed according to
    --  the current security context.
    function Has_Permission (Permission : in String) return Boolean;
 
-   --  Check if the permission identified by <b>Permission</b> is allowed according to
+   --  Check if the permission identified by **Permission** is allowed according to
    --  the current security context.
    function Has_Permission (Permission : in Security.Permissions.Permission'Class) return Boolean;
 
