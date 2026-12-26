@@ -73,9 +73,7 @@
 --
 --  @include security-contexts.ads
 --
-package Security is
-
-   pragma Preelaborate;
+package Security with Preelaborate is
 
    --  ------------------------------
    --  Principal

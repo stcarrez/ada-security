@@ -76,8 +76,7 @@ package Security.Policies.Roles is
    --  The **Role_Map** represents a set of roles which are assigned to a user.
    --  Each role is represented by a boolean in the map.  The implementation is limited
    --  to 64 roles (the number of different permissions can be higher).
-   type Role_Map is array (Role_Type'Range) of Boolean;
-   pragma Pack (Role_Map);
+   type Role_Map is array (Role_Type'Range) of Boolean with Pack;
 
    --  Get the number of roles set in the map.
    function Get_Count (Map : in Role_Map) return Natural;

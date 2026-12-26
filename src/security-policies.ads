@@ -86,8 +86,7 @@ package Security.Policies is
    function Get_Name (From : in Policy) return String is abstract;
 
    --  Get the policy index.
-   function Get_Policy_Index (From : in Policy'Class) return Policy_Index;
-   pragma Inline (Get_Policy_Index);
+   function Get_Policy_Index (From : in Policy'Class) return Policy_Index with Inline;
 
    --  Prepare the XML parser to read the policy configuration.
    procedure Prepare_Config (Pol     : in out Policy;

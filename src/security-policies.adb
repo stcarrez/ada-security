@@ -1,6 +1,6 @@
 -----------------------------------------------------------------------
 --  security-policies -- Security Policies
---  Copyright (C) 2010, 2011, 2012, 2013, 2017 Stephane Carrez
+--  Copyright (C) 2010, 2011, 2012, 2013, 2017, 2026 Stephane Carrez
 --  Written by Stephane Carrez (Stephane.Carrez@gmail.com)
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
@@ -310,8 +310,7 @@ package body Security.Policies is
       Mapper : Util.Serialize.Mappers.Processing;
 
       package Policy_Config is
-        new Reader_Config (Reader, Manager'Unchecked_Access);
-      pragma Warnings (Off, Policy_Config);
+        new Reader_Config (Reader, Manager'Unchecked_Access) with Unreferenced;
    begin
       Log.Info ("Reading policy file {0}", File);
 

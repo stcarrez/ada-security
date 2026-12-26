@@ -55,13 +55,11 @@ package Security.Contexts is
 
    --  Get the application associated with the current service operation.
    function Get_User_Principal (Context : in Security_Context'Class)
-                                return Security.Principal_Access;
-   pragma Inline_Always (Get_User_Principal);
+                                return Security.Principal_Access with Inline_Always;
 
    --  Get the permission manager.
    function Get_Permission_Manager (Context : in Security_Context'Class)
-                                    return Security.Policies.Policy_Manager_Access;
-   pragma Inline_Always (Get_Permission_Manager);
+                                    return Policies.Policy_Manager_Access with Inline_Always;
 
    --  Get the policy with the name **Name** registered in the policy manager.
    --  Returns null if there is no such policy.

@@ -31,6 +31,12 @@ package body Security.JWKS is
 
    use type Util.Dates.Nanosecond_Type;
 
+   function B64URL_Decode (S : in String) return Ada.Streams.Stream_Element_Array;
+   function Escape_JSON (S : in String) return String;
+   function From_Unix_Seconds (V : in Long_Long_Integer) return Ada.Calendar.Time;
+   function To_Unix_Seconds (T : in Ada.Calendar.Time) return Long_Long_Integer;
+   function Get_Max_Age (Header : in String) return Duration;
+
    --  Default cache duration when the server does not send a Cache-Control header.
    DEFAULT_MAX_AGE : constant Duration := 3600.0;
 

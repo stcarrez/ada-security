@@ -48,8 +48,7 @@ package Security.Permissions is
    generic
       Name : String;
    package Definition is
-      function Permission return Permission_Index;
-      pragma Inline_Always (Permission);
+      function Permission return Permission_Index with Inline_Always;
    end Definition;
 
    --  Add the permission name and allocate a unique permission index.
