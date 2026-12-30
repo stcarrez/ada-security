@@ -44,6 +44,7 @@ utilada_xml = "^2.10.0"
 [gpr-externals]
 SECURITY_BUILD = ["distrib", "debug", "optimize", "profile", "coverage"]
 SECURITY_LIBRARY_TYPE = ["relocatable", "static", "static-pic"]
+SECURITY_LOG_FILTER = ["none", "hmac", "hide"]
 
 [configuration]
 disabled = true

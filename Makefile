@@ -10,6 +10,7 @@ MAKE_ARGS += -XSECURITY_BUILD=$(BUILD)
 
 UTIL_OS?=
 UTIL_TIME_64?=yes
+SECURITY_LOG_FILTER?=hide
 
 ifneq ($(UTIL_OS),)
 MAKE_ARGS += -XUTIL_OS=$(UTIL_OS)
@@ -18,6 +19,8 @@ endif
 ifneq ($(UTIL_TIME_64),yes)
 MAKE_ARGS += -XUTIL_TIME_64=$(UTIL_TIME_64)
 endif
+
+MAKE_ARGS += -XSECURITY_LOG_FILTER=$(SECURITY_LOG_FILTER)
 
 STATIC_MAKE_ARGS = $(MAKE_ARGS) -XSECURITY_LIBRARY_TYPE=static
 SHARED_MAKE_ARGS = $(MAKE_ARGS) -XSECURITY_LIBRARY_TYPE=relocatable
@@ -68,3 +71,4 @@ $(eval $(call alire_publish,.,se/security,security-$(VERSION).toml))
 setup::
 	echo "UTIL_OS=$(UTIL_OS)" >> Makefile.conf
 	echo "UTIL_TIME_64=$(UTIL_TIME_64)" >> Makefile.conf
+	echo "SECURITY_LOG_FILTER=$(SECURITY_LOG_FILTER)" >> Makefile.conf
