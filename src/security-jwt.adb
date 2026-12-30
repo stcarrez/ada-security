@@ -14,6 +14,7 @@ with Util.Serialize.IO.JSON;
 with Util.Properties.JSON;
 with Util.Log.Loggers;
 with Util.Beans.Objects;
+with Security.Log_Filters;
 package body Security.JWT is
 
    use type Util.Dates.Nanosecond_Type;
@@ -220,7 +221,7 @@ package body Security.JWT is
       Decoder : constant Util.Encoders.Decoder := Util.Encoders.Create (Util.Encoders.BASE_64_URL);
       Content : constant String := Decoder.Decode (Data);
    begin
-      Log.Debug ("Decoding {0}: {1}", Name, Content);
+      Log.Debug ("Decoding {0}: {1}", Name, Log_Filters.Apply_Debug (Log, Content));
 
       Util.Properties.JSON.Parse_JSON (Into, Content);
    end Decode_Part;
@@ -247,16 +248,19 @@ package body Security.JWT is
       Result : Token;
    begin
       if Pos1 = 0 then
-         Log.Error ("Invalid JWT token: missing '.' separator. JWT: {0}", Content);
+         Log.Error ("Invalid JWT token: missing '.' separator. JWT: {0}",
+                    Log_Filters.Apply_Error (Log, Content));
          raise Invalid_Token with "Missing header separator";
       end if;
       Pos2 := Util.Strings.Index (Content, '.', Pos1 + 1);
       if Pos2 = 0 then
-         Log.Error ("Invalid JWT token: missing second '.' separator. JWT: {0}", Content);
+         Log.Error ("Invalid JWT token: missing second '.' separator. JWT: {0}",
+                    Log_Filters.Apply_Error (Log, Content));
          raise Invalid_Token with "Missing signature separator";
       end if;
       if Util.Strings.Index (Content, '.', Pos2 + 1) /= 0 then
-         Log.Error ("Invalid JWT token: too many '.' separators. JWT: {0}", Content);
+         Log.Error ("Invalid JWT token: too many '.' separators. JWT: {0}",
+                    Log_Filters.Apply_Error (Log, Content));
          raise Invalid_Token with "Too many parts in JWT token";
       end if;
       --  Keep the original encoded token so that the signature can be verified

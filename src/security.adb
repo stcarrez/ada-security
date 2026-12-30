@@ -8,6 +8,8 @@ with Interfaces;
 
 package body Security is
 
+   function Log_Filter (Item : in String) return String is separate;
+
    --  ------------------------------
    --  Compare two strings in constant time to avoid timing attacks when
    --  comparing a signature, a MAC or a secret.

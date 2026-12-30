@@ -15,6 +15,7 @@ with Util.Properties.JSON;
 with Util.Properties.Form;
 with Util.Encoders.HMAC.SHA256;
 with Security.Random;
+with Security.Log_Filters;
 
 package body Security.OAuth.Clients is
 
@@ -191,7 +192,7 @@ package body Security.OAuth.Clients is
       URI : constant String := Ada.Strings.Unbounded.To_String (App.Request_URI);
    begin
       Log.Info ("Getting access token from {0}", URI);
-      Log.Debug ("Post {0}", Data);
+      Log.Debug ("Post {0}", Log_Filters.Apply_Debug (Log, Data));
       begin
          Client.Set_Header (Util.Http.Headers.Content_Type, Util.Http.Mimes.Form);
          Client.Post (URL   => URI,
@@ -227,7 +228,7 @@ package body Security.OAuth.Clients is
             Pos := Pos - 1;
          end if;
          Log.Debug ("Content type: {0}", Content_Type);
-         Log.Debug ("Data: {0}", Content);
+         Log.Debug ("Data: {0}", Log_Filters.Apply_Debug (Log, Content));
 
          --  Facebook sends the access token as a 'text/plain' content.
          if Content_Type (Content_Type'First .. Pos) = "text/plain" then
@@ -318,7 +319,7 @@ package body Security.OAuth.Clients is
             Pos := Pos - 1;
          end if;
          Log.Debug ("Content type: {0}", Content_Type);
-         Log.Debug ("Data: {0}", Content);
+         Log.Debug ("Data: {0}", Log_Filters.Apply_Debug (Log, Content));
 
          --  Facebook sends the access token as a 'text/plain' content.
          if Content_Type (Content_Type'First .. Pos) = "text/plain" then

@@ -5,6 +5,8 @@
 --  SPDX-License-Identifier: Apache-2.0
 -----------------------------------------------------------------------
 
+private with Util.Encoders;
+
 --  = Security =
 --  The `Security` package provides a security framework that allows
 --  an application to use OAuth 2.0 or OpenID Connect security frameworks.  This security
@@ -73,7 +75,7 @@
 --
 --  @include security-contexts.ads
 --
-package Security with Preelaborate is
+package Security is
 
    --  ------------------------------
    --  Principal
@@ -90,5 +92,9 @@ private
    --  comparing a signature, a MAC or a secret.  Visible to the child
    --  packages of `Security` (OAuth, JWT, Auth, ...).
    function Secure_Equal (A : in String; B : in String) return Boolean;
+
+   function Log_Filter (Item : in String) return String;
+
+   Log_Secret : Util.Encoders.Secret_Key (Length => 64);
 
 end Security;
